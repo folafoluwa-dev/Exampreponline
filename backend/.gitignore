@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.bun/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+coverage/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Local caches
+.vite/
+.vitest-cache/
+.eslintcache
+
+# Local uploads / data
+storage/
+prisma/*.db
+prisma/*.db-journal
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
