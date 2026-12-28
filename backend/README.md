@@ -581,3 +581,11 @@ Set REDIS_URL to the Redis instance used by the existing BullMQ infrastructure. 
 Apply the additive notification migration through the normal deployment migration process and regenerate Prisma Client before starting the application. No migration is applied automatically by this feature.
 
 This foundation does not yet expose notification APIs, preferences, announcements, marketing consent or domain event integrations. Do not enable marketing email through this internal service.
+
+## Platform analytics foundation
+
+PlatformAnalyticsService provides internal overview, recent activity and paginated UTC registration trends. Date ranges are half-open and limited to 366 days. The overview compares the selected range with the immediately preceding range of equal length. Snapshot counts reflect current stored states rather than historical states. Registration counts exclude deleted accounts. Exam averages use stored result percentages.
+
+Payment totals include verified successful and refunded transactions and are grouped by currency. Refunds are grouped by processing date and currency. Accrued commissions use non-cancelled earning records created in the period. These figures describe different accounting events and should not be added together as revenue.
+
+The analytics module has no public routes. Administrative APIs and access management remain unimplemented.
