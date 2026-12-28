@@ -27,6 +27,8 @@ import { TeachersModule } from './modules/teachers/teachers.module';
 import { LessonsModule } from './modules/lessons/lessons.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { GamificationModule } from './modules/gamification/gamification.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { PlatformAnalyticsModule } from './modules/platform-analytics/platform-analytics.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -65,6 +67,8 @@ import { PrismaModule } from './prisma/prisma.module';
     BlogModule,
     GamificationModule,
     PaymentsModule,
+    NotificationsModule,
+    PlatformAnalyticsModule,
   ],
 })
 export class AppModule {}

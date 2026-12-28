@@ -571,3 +571,13 @@ test/
   app.e2e-spec.ts
   jest-e2e.json
 ```
+
+## Notification delivery foundation
+
+The internal NotificationsService creates in-app records using a per-user event key. Pass email: true to request an email and optionally sendAt to schedule its email delivery. In-app records are created immediately. Callers must use stable event keys. The outbox polls pending email deliveries every 30 seconds and uses BullMQ with Redis for retries. SENT means provider acceptance, not delivery to the recipient.
+
+Set REDIS_URL to the Redis instance used by the existing BullMQ infrastructure. EMAIL_PROVIDER=development uses a no-send development sink. Production requires EMAIL_PROVIDER=resend, RESEND_API_KEY and EMAIL_FROM. Configure and verify the sender domain in Resend before enabling delivery. See the [Resend email API](https://resend.com/docs/api-reference/emails/send-email). The development sink simulates acceptance and never sends mail.
+
+Apply the additive notification migration through the normal deployment migration process and regenerate Prisma Client before starting the application. No migration is applied automatically by this feature.
+
+This foundation does not yet expose notification APIs, preferences, announcements, marketing consent or domain event integrations. Do not enable marketing email through this internal service.

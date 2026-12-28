@@ -59,14 +59,17 @@ export function addBillingInterval(
   const date = new Date(start.getTime());
   const normalized = String(interval).toUpperCase();
   const count = Math.max(intervalCount || 1, 1);
-  if (normalized === 'MONTHLY') date.setUTCMonth(date.getUTCMonth() + count);
-  else if (normalized === 'QUARTERLY') date.setUTCMonth(date.getUTCMonth() + 3 * count);
-  else if (normalized === 'SEMI_ANNUAL') date.setUTCMonth(date.getUTCMonth() + 6 * count);
-  else if (normalized === 'YEARLY' || normalized === 'ANNUAL')
-    date.setUTCFullYear(date.getUTCFullYear() + count);
-  else if (normalized === 'ONE_TIME' || normalized === 'FREE')
-    date.setUTCFullYear(date.getUTCFullYear() + 100);
-  else date.setUTCMonth(date.getUTCMonth() + count);
+  let months = count;
+  if (normalized === 'QUARTERLY') months = 3 * count;
+  else if (normalized === 'SEMI_ANNUAL') months = 6 * count;
+  else if (normalized === 'YEARLY' || normalized === 'ANNUAL') months = 12 * count;
+  else if (normalized === 'ONE_TIME' || normalized === 'FREE') months = 1200;
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  const lastDay = new Date(date.getTime());
+  lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
+  date.setUTCDate(Math.min(day, lastDay.getUTCDate()));
   return date;
 }
 
