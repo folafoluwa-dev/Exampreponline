@@ -7,6 +7,34 @@ import { NotificationTemplate, notificationTemplates } from './notification-temp
 
 export const NOTIFICATION_QUEUE = 'notification-email';
 
+// Only include schema identifiers from Prisma metadata. Other metadata may contain data values.
+function metadataObject(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function diagnosticStack(error: unknown): string {
+  if (!(error instanceof Error)) return 'Non-Error exception';
+  const name = /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(error.name) ? error.name : 'Error';
+  const code =
+    'code' in error && typeof error.code === 'string' && /^[A-Z0-9_]{1,30}$/.test(error.code)
+      ? ' [' + error.code + ']'
+      : '';
+  const meta = metadataObject('meta' in error ? error.meta : undefined);
+  const adapter = metadataObject(meta.driverAdapterError);
+  const cause = metadataObject(adapter.cause);
+  const identifiers = [
+    ['model', meta.modelName],
+    ['column', meta.column ?? meta.field_name ?? cause.column],
+    ['kind', cause.kind],
+  ].filter(
+    (entry): entry is [string, string] =>
+      typeof entry[1] === 'string' && /^[A-Za-z_][A-Za-z0-9_.]{0,99}$/.test(entry[1]),
+  );
+  const details = identifiers.map(([key, value]) => key + '=' + value).join(' ');
+  const frames = error.stack?.split('\n').filter((line) => /^\s+at /.test(line)) ?? [];
+  return [name + code + (details ? ' ' + details : ''), ...frames].join('\n');
+}
+
 @Injectable()
 export class NotificationOutbox implements OnModuleInit, OnModuleDestroy {
   private timer?: ReturnType<typeof setInterval>;
@@ -39,20 +67,22 @@ export class NotificationOutbox implements OnModuleInit, OnModuleDestroy {
         orderBy: { scheduledAt: 'asc' },
       });
       if (rows.length) {
-        await this.queue.addBulk(rows.map(({ id }) => ({
-          name: 'deliver',
-          data: { deliveryId: id },
-          opts: {
-            jobId: id,
-            attempts: 5,
-            backoff: { type: 'exponential', delay: 5000 },
-            removeOnComplete: true,
-            removeOnFail: true,
-          },
-        })));
+        await this.queue.addBulk(
+          rows.map(({ id }) => ({
+            name: 'deliver',
+            data: { deliveryId: id },
+            opts: {
+              jobId: id,
+              attempts: 5,
+              backoff: { type: 'exponential', delay: 5000 },
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
+          })),
+        );
       }
-    } catch {
-      this.logger.warn('Notification outbox dispatch failed; will retry');
+    } catch (error) {
+      this.logger.error('Notification outbox dispatch failed; will retry', diagnosticStack(error));
     } finally {
       this.running = false;
     }
@@ -61,7 +91,12 @@ export class NotificationOutbox implements OnModuleInit, OnModuleDestroy {
 
 @Processor(NOTIFICATION_QUEUE)
 export class NotificationEmailProcessor extends WorkerHost {
-  constructor(private readonly prisma: PrismaService, private readonly email: EmailProvider) {
+  private readonly logger = new Logger(NotificationEmailProcessor.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly email: EmailProvider,
+  ) {
     super();
   }
 
@@ -88,16 +123,19 @@ export class NotificationEmailProcessor extends WorkerHost {
       });
       await this.prisma.notificationDelivery.update({
         where: { id },
-        data: { status: 'SENT', sentAt: new Date(), providerMessageId: result.messageId },
+        data: result.simulated
+          ? { status: 'FAILED', failureReason: 'Development sink: no email sent' }
+          : { status: 'SENT', sentAt: new Date(), providerMessageId: result.messageId },
       });
-    } catch {
+    } catch (error) {
+      this.logger.error('Notification email processing failed', diagnosticStack(error));
       if (job.attemptsMade + 1 >= Number(job.opts.attempts ?? 1)) {
         await this.prisma.notificationDelivery.update({
           where: { id },
           data: { status: 'FAILED', failureReason: 'Email delivery attempts exhausted' },
         });
       }
-      throw new Error('Email delivery failed');
+      throw new Error('Email delivery failed', { cause: error });
     }
   }
 }

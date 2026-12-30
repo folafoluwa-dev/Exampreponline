@@ -589,3 +589,7 @@ PlatformAnalyticsService provides internal overview, recent activity and paginat
 Payment totals include verified successful and refunded transactions and are grouped by currency. Refunds are grouped by processing date and currency. Accrued commissions use non-cancelled earning records created in the period. These figures describe different accounting events and should not be added together as revenue.
 
 The analytics module has no public routes. Administrative APIs and access management remain unimplemented.
+
+## API reference
+
+See the [API reference](README-API.md) for routes, request examples, parameters and response types. Regenerate it from the backend directory with `node scripts/generate-api-readme.cjs` after controller or DTO changes.

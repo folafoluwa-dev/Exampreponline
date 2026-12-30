@@ -19,12 +19,16 @@ describe('NotificationsService', () => {
       email: true,
       sendAt,
     });
-    expect(tx.notification.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      where: { userId_eventKey: { userId: 'user-1', eventKey: 'booking:123:confirmed' } },
-    }));
-    expect(tx.notificationDelivery.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ notificationId: 'notification-1', scheduledAt: sendAt }),
-    }));
+    expect(tx.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId_eventKey: { userId: 'user-1', eventKey: 'booking:123:confirmed' } },
+      }),
+    );
+    expect(tx.notificationDelivery.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({ notificationId: 'notification-1', scheduledAt: sendAt }),
+      }),
+    );
   });
 
   it('does not schedule email unless requested', async () => {

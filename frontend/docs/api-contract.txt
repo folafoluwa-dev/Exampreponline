@@ -1,0 +1,617 @@
+#0 POST /api/v1/admin/cbt-exams [A] 
+  body: examinationTypeId:string, subjectId?:string, title:string, description?:string, instructions?:string, mode?:AttemptMode, durationMinutes:number, questionCount?:number, passMark?:number, negativeMarkingEnabled?:boolean, negativeMarksPerWrong?:number, maxAttempts?:number, shuffleQuestions?:boolean, shuffleOptions?:boolean, allowReview?:boolean, immediateFeedback?:boolean, isTimed?:boolean, isPremium?:boolean, practiceFilters?:Record<string, unknown>, startsAt?:string, endsAt?:string
+  -> { id: string; title: string; slug: string; description: ?string; instructions: ?string; mode: "PRACTICE" | "CBT" | "PAST_PAPER"; durationMinutes: number; questionCount: ?number; passMark: ?dec; negativeMarkingEnabled: bool; negativeMarksPerWrong: ?dec; scoringRules: ?json; maxAttempts: number; shuffleQuestions: bool; shuffleOptions: bool; allowReview: bool; immediateFeedback: bool; isTimed: bool; practiceFilters: ?json; isPremium: bool; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "CLOSED" | "ARCHIVED"; startsAt: ?date; endsAt: ?date; publishedAt: ?date; createdAt: date; updatedAt: date; deletedAt: ?date; examinationTypeId: string; subjectId: ?string; createdById: string; }
+#1 DELETE /api/v1/admin/cbt-exams/:id [A]  -> void
+#2 PATCH /api/v1/admin/cbt-exams/:id [A] 
+  body: examinationTypeId?:string, subjectId?:string | null, title?:string, description?:string, instructions?:string, mode?:AttemptMode, durationMinutes?:number, questionCount?:number | null, passMark?:number | null, negativeMarkingEnabled?:boolean, negativeMarksPerWrong?:number | null, maxAttempts?:number, shuffleQuestions?:boolean, shuffleOptions?:boolean, allowReview?:boolean, immediateFeedback?:boolean, isTimed?:boolean, isPremium?:boolean, practiceFilters?:Record<string, unknown>, startsAt?:string | null, endsAt?:string | null
+  -> =#0
+#3 POST /api/v1/admin/cbt-exams/:id/publish [A] 
+  -> =#0
+#4 POST /api/v1/admin/cbt-exams/:id/questions [A] 
+  body: questions:ExamQuestionDto[]
+  -> Array<{ id: string; createdAt: date; cbtExamId: string; questionId: string; order: number; points: dec; }>
+#5 GET /api/v1/admin/lessons [A] 
+  q: status?:LessonStatus, page:number, limit:number, subjectId?:string, examinationTypeId?:string, topicId?:string, teacherId?:string, format?:LessonFormat, minPrice?:number, maxPrice?:number, availabilityDay?:DayOfWeek, availabilityStartMinute?:number, search?:string
+  -> { data: Array<object>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#6 PATCH /api/v1/admin/lessons/:id/reviews/:reviewId [A] 
+  body: isPublished:boolean, notes?:string
+  -> ?{ id: string; createdAt: date; updatedAt: date; lessonId: string; isPublished: bool; bookingId: string; studentId: string; rating: number; comment: ?string; teacherReply: ?string; repliedAt: ?date; moderatedById: ?string; moderatedAt: ?date; moderationNotes: ?string; }
+#7 PATCH /api/v1/admin/lessons/:id/status [A] 
+  body: status:LessonStatus
+  -> { id: string; status: "DRAFT" | "ARCHIVED" | "PUBLISHED"; }
+#8 GET /api/v1/admin/teachers [A] 
+  q: page:number, limit:number, subjectId?:string, examinationTypeId?:string, qualification?:string, language?:string, verificationStatus?:TeacherVerificationStatus
+  -> =#5
+#9 GET /api/v1/admin/teachers/:id [A]  -> object
+#10 GET /api/v1/admin/teachers/:id/documents/:documentId/file [A]  -> void
+#11 PATCH /api/v1/admin/teachers/:id/review [A] Review, approve, reject or request more teacher information.
+  body: action:"UNDER_REVIEW" | "REQUEST_INFORMATION" | "APPROVE" | "REJECT", notes?:string -> object
+#12 GET /api/v1/bookings [A] 
+  q: status?:BookingStatus, period?:"UPCOMING" | "PREVIOUS", page:number, limit:number
+  -> { data: Array<{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#13 POST /api/v1/bookings [A] Book an available lesson slot; paid bookings await verified payment.
+  body: lessonId:string, scheduledStartAt:string, studentNotes?:string
+  -> { id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }
+#14 GET /api/v1/bookings/:id [A] 
+  -> =#13
+#15 POST /api/v1/bookings/:id/cancel [A] 
+  body: reason?:string
+  -> =#13
+#16 POST /api/v1/bookings/:id/reschedule [A] 
+  body: scheduledStartAt:string
+  -> =#13
+#17 GET /api/v1/cbt-exams [public?]  -> Array<object>
+#18 GET /api/v1/cbt-exams/:id [public?]  -> object
+#19 POST /api/v1/cbt-exams/:id/start [A] 
+  body: questionCount?:number, subjectId?:string, topicId?:string, subtopicId?:string, difficulty?:QuestionDifficulty
+  -> { id: string; cbtExamId: ?string; mode: "PRACTICE" | "CBT" | "PAST_PAPER"; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; title: ?string; startedAt: date; expiresAt: ?date; submittedAt: ?date; remainingSeconds: ?number; questions: Array<{ explanation?: ?string; id: ?string; order: number; stem: string; imageUrl: ?string; questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TRUE_FALSE" | "NUMERIC"; isFlagged: bool; selectedOptionId: ?string; answered: bool; options: Array<object>; }>; result: ?{ id: string; createdAt: date; updatedAt: date; submittedAt: ?date; timeSpentSeconds: number; attemptId: string; totalQuestions: number; score: dec; maxScore: dec; percentage: dec; grade: ?string; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; statistics: ?json; configurationSnapshot: ?json; computedAt: date; }; }
+#20 GET /api/v1/exam-attempts [A]  -> Array<object>
+#21 GET /api/v1/exam-attempts/:id [A] 
+  -> =#19
+#22 PUT /api/v1/exam-attempts/:id/answers/:questionId [A] 
+  body: optionId?:string | null
+  -> { isCorrect?: bool; explanation?: ?string; questionId: string; selectedOptionId: ?string; answered: bool; }
+#23 DELETE /api/v1/exam-attempts/:id/flag/:questionId [A] 
+  -> { questionId: string; isFlagged: bool; }
+#24 POST /api/v1/exam-attempts/:id/flag/:questionId [A] 
+  -> { questionId: string; isFlagged: bool; }
+#25 GET /api/v1/exam-attempts/:id/progress [A] 
+  -> { attemptId: string; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; total: number; answered: number; unanswered: number; flagged: number; remainingSeconds: ?number; }
+#26 GET /api/v1/exam-attempts/:id/questions [A] 
+  -> { questions: Array<{ explanation?: ?string; id: ?string; order: number; stem: string; imageUrl: ?string; questionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TRUE_FALSE" | "NUMERIC"; isFlagged: bool; selectedOptionId: ?string; answered: bool; options: Array<object>; }>; }
+#27 POST /api/v1/exam-attempts/:id/submit [A] 
+  body: idempotencyKey:string
+  -> { id: string; createdAt: date; updatedAt: date; submittedAt: ?date; timeSpentSeconds: number; attemptId: string; totalQuestions: number; score: dec; maxScore: dec; percentage: dec; grade: ?string; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; statistics: ?json; configurationSnapshot: ?json; computedAt: date; }
+#28 GET /api/v1/lessons [public?] Browse published lessons from verified teachers.
+  q: page:number, limit:number, subjectId?:string, examinationTypeId?:string, topicId?:string, teacherId?:string, format?:LessonFormat, minPrice?:number, maxPrice?:number, availabilityDay?:DayOfWeek, availabilityStartMinute?:number, search?:string
+  -> =#5
+#29 GET /api/v1/lessons/:id [public?] View a public lesson offering. -> object
+#30 GET /api/v1/lessons/:id/reviews [public?] List moderated public reviews for a lesson.
+  q: page:number, limit:number, subjectId?:string, examinationTypeId?:string, topicId?:string, teacherId?:string, format?:LessonFormat, minPrice?:number, maxPrice?:number, availabilityDay?:DayOfWeek, availabilityStartMinute?:number, search?:string
+  -> =#5
+#31 POST /api/v1/lessons/:id/reviews [A] Review a completed lesson booking.
+  body: bookingId:string, rating:number, comment?:string
+  -> { id: string; createdAt: date; updatedAt: date; lessonId: string; isPublished: bool; bookingId: string; studentId: string; rating: number; comment: ?string; teacherReply: ?string; repliedAt: ?date; moderatedById: ?string; moderatedAt: ?date; moderationNotes: ?string; }
+#32 GET /api/v1/teachers [public?] List publicly discoverable verified teachers.
+  q: page:number, limit:number, subjectId?:string, examinationTypeId?:string, qualification?:string, language?:string, verificationStatus?:TeacherVerificationStatus
+  -> { data: Array<{ id: string; fullName: string; headline: ?string; bio: ?string; yearsOfExperience: number; qualifications: Array<string>; qualificationSummary: ?string; teachingLanguages: Array<string>; publicEmail: ?string; publicPhone: ?string; hourlyRate: ?number; currency: string; verifiedAt: ?date; profilePhotoUrl: ?string; subjects: Array<{ id: string; slug: string; name: string; }>; examinationTypes: Array<{ id: string; slug: string; name: string; }>; availability: Array<{ startMinute: number; dayOfWeek: DayOfWeek; endMinute: number; timezone: string; }>; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#33 GET /api/v1/teachers/:id [public?] View a public verified teacher profile.
+  -> { id: string; fullName: string; headline: ?string; bio: ?string; yearsOfExperience: number; qualifications: Array<string>; qualificationSummary: ?string; teachingLanguages: Array<string>; publicEmail: ?string; publicPhone: ?string; hourlyRate: ?number; currency: string; verifiedAt: ?date; profilePhotoUrl: ?string; subjects: Array<{ id: string; slug: string; name: string; }>; examinationTypes: Array<{ id: string; slug: string; name: string; }>; availability: Array<{ startMinute: number; dayOfWeek: DayOfWeek; endMinute: number; timezone: string; }>; }
+#34 GET /api/v1/teachers/me [A]  -> object
+#35 PATCH /api/v1/teachers/me [A] 
+  body: firstName?:string, lastName?:string, headline?:string | null, bio?:string | null, yearsOfExperience?:number, qualifications?:string[], qualificationSummary?:string | null, teachingLanguages?:string[], subjectIds?:string[], examinationTypeIds?:string[], publicEmail?:string | null, publicPhone?:string | null, hourlyRate?:number | null, availability?:TeacherAvailabilityInputDto[] -> object
+#36 POST /api/v1/teachers/me [A] Create or initialize the authenticated teacher profile.
+  body: firstName?:string, lastName?:string, headline?:string | null, bio?:string | null, yearsOfExperience?:number, qualifications?:string[], qualificationSummary?:string | null, teachingLanguages?:string[], subjectIds?:string[], examinationTypeIds?:string[], publicEmail?:string | null, publicPhone?:string | null, hourlyRate?:number | null, availability?:TeacherAvailabilityInputDto[] -> object
+#37 GET /api/v1/teachers/me/bookings [A] 
+  q: status?:BookingStatus, period?:"UPCOMING" | "PREVIOUS", page:number, limit:number
+  -> =#12
+#38 GET /api/v1/teachers/me/bookings/:id [A] 
+  -> =#13
+#39 PATCH /api/v1/teachers/me/bookings/:id/cancel [A] 
+  body: reason?:string
+  -> =#13
+#40 PATCH /api/v1/teachers/me/bookings/:id/complete [A] 
+  -> =#13
+#41 PATCH /api/v1/teachers/me/bookings/:id/decision [A] 
+  body: action:"REJECT" | "ACCEPT", reason?:string
+  -> =#13
+#42 PATCH /api/v1/teachers/me/bookings/:id/meeting [A] 
+  body: meetingUrl:string, meetingPasscode?:string
+  -> =#13
+#43 GET /api/v1/teachers/me/documents [A]  -> Array<object>
+#44 POST /api/v1/teachers/me/documents [A]  | Upload: multipart form data, field `file`.
+  body: documentType:string -> object
+#45 DELETE /api/v1/teachers/me/documents/:documentId [A] 
+  -> { id: string; removed: bool; }
+#46 GET /api/v1/teachers/me/documents/:documentId/file [A]  -> void
+#47 GET /api/v1/teachers/me/lessons [A] 
+  q: page:number, limit:number, subjectId?:string, examinationTypeId?:string, topicId?:string, teacherId?:string, format?:LessonFormat, minPrice?:number, maxPrice?:number, availabilityDay?:DayOfWeek, availabilityStartMinute?:number, search?:string
+  -> =#5
+#48 POST /api/v1/teachers/me/lessons [A] 
+  body: title:string, description:string, learningObjectives:string[], subjectId:string, examinationTypeIds?:string[], topicIds?:string[], deliveryMode:LessonDeliveryMode, format:LessonFormat, price:number, currency:string, durationMinutes:number, maxStudents?:number | null, minimumNoticeMinutes?:number, cancellationDeadlineHours?:number, reschedulingDeadlineHours?:number, requiresTeacherApproval?:boolean, allowRescheduling?:boolean -> object
+#49 DELETE /api/v1/teachers/me/lessons/:id [A] 
+  -> { id: string; status: "ARCHIVED"; }
+#50 GET /api/v1/teachers/me/lessons/:id [A]  -> object
+#51 PATCH /api/v1/teachers/me/lessons/:id [A] 
+  body: title?:string, description?:string, learningObjectives?:string[], subjectId?:string, examinationTypeIds?:string[], topicIds?:string[], deliveryMode?:LessonDeliveryMode, format?:LessonFormat, price?:number, currency?:string, durationMinutes?:number, maxStudents?:number | null, minimumNoticeMinutes?:number, cancellationDeadlineHours?:number, reschedulingDeadlineHours?:number, requiresTeacherApproval?:boolean, allowRescheduling?:boolean -> object
+#52 POST /api/v1/teachers/me/lessons/:id/publish [A]  -> object
+#53 POST /api/v1/teachers/me/lessons/:id/unpublish [A]  -> object
+#54 POST /api/v1/teachers/me/profile-photo [A]  | Upload: multipart form data, field `file`.
+  -> { profilePhotoMediaId: string; publicAfterVerification: bool; }
+#55 POST /api/v1/teachers/me/verification [A] Submit or resubmit teacher verification information.
+  body: legalName:string, identityDocumentType:string, identityCountry:string -> object
+#56 GET /api/v1/admin/blog [A] List all articles including drafts (requires blog:read).
+  q: status?:PostStatus, authorId?:string, page:number, limit:number, search?:string, category?:string, tag?:string, sort?:"RECENT" | "POPULAR"
+  -> { data: Array<{ id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ARCHIVED" | "PUBLISHED" | "IN_REVIEW"; publishedAt: ?date; createdAt: date; updatedAt: date; deletedAt: ?date; coverMediaId: ?string; content: string; excerpt: ?string; categoryId: ?string; authorId: string; scheduledAt: ?date; viewCount: number; metaTitle: ?string; metaDescription: ?string; metaKeywords: Array<string>; socialTitle: ?string; socialDescription: ?string; contentFormat: string; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#57 POST /api/v1/admin/blog [A] Create a draft article (requires blog:create).
+  body: title:string, slug?:string, excerpt?:string | null, content:string, categoryId?:string | null, tagIds?:string[], coverMediaId?:string | null, inlineMediaIds?:string[], metaTitle?:string | null, metaDescription?:string | null, metaKeywords?:string[], socialTitle?:string | null, socialDescription?:string | null
+  -> { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ARCHIVED" | "PUBLISHED" | "IN_REVIEW"; publishedAt: ?date; createdAt: date; updatedAt: date; deletedAt: ?date; coverMediaId: ?string; content: string; excerpt: ?string; categoryId: ?string; authorId: string; scheduledAt: ?date; viewCount: number; metaTitle: ?string; metaDescription: ?string; metaKeywords: Array<string>; socialTitle: ?string; socialDescription: ?string; contentFormat: string; }
+#58 DELETE /api/v1/admin/blog/:id [A] Archive an article (requires blog:archive). -> void
+#59 GET /api/v1/admin/blog/:id [A] Get any article by id (requires blog:read).
+  -> =#57
+#60 PATCH /api/v1/admin/blog/:id [A] Update an article (edit_own/edit_all enforced by service).
+  body: title?:string, slug?:string, excerpt?:string | null, content?:string, categoryId?:string | null, tagIds?:string[], coverMediaId?:string | null, inlineMediaIds?:string[], metaTitle?:string | null, metaDescription?:string | null, metaKeywords?:string[], socialTitle?:string | null, socialDescription?:string | null
+  -> =#57
+#61 POST /api/v1/admin/blog/:id/publish [A] Publish an article (requires blog:publish).
+  -> =#57
+#62 POST /api/v1/admin/blog/:id/restore [A] Restore an archived article to draft (requires blog:archive).
+  -> =#57
+#63 POST /api/v1/admin/blog/:id/schedule [A] Schedule an article for future publication (requires blog:publish).
+  body: scheduledAt:string
+  -> =#57
+#64 POST /api/v1/admin/blog/:id/unpublish [A] Unpublish an article back to draft (requires blog:publish).
+  -> =#57
+#65 GET /api/v1/admin/blog/analytics [A] Read blog analytics (requires blog:analytics_read).
+  q: from?:string, to?:string, postId?:string, limit:number
+  -> { posts: Array<object>; totalViews: number; totalPosts: number; }
+#66 GET /api/v1/admin/blog/categories [A] List all categories including inactive ones (requires blog:categories_manage). -> Array<object>
+#67 POST /api/v1/admin/blog/categories [A] Create a category (requires blog:categories_manage).
+  body: name:string, slug?:string, description?:string | null, isActive?:boolean -> object
+#68 DELETE /api/v1/admin/blog/categories/:id [A] Delete a category (requires blog:categories_manage). -> void
+#69 PATCH /api/v1/admin/blog/categories/:id [A] Update a category (requires blog:categories_manage).
+  body: name?:string, slug?:string, description?:string | null, isActive?:boolean -> object
+#70 GET /api/v1/admin/blog/categories/public [public?]  -> Array<object>
+#71 GET /api/v1/admin/blog/comments [A] List comments for moderation (requires blog:comments_moderate).
+  q: status?:CommentStatus, hasOpenReports?:boolean, page:number, limit:number
+  -> { data: Array<{ id: string; status: "PENDING" | "REJECTED" | "APPROVED" | "SPAM"; createdAt: date; updatedAt: date; deletedAt: ?date; moderatedById: ?string; moderatedAt: ?date; content: string; authorId: string; postId: string; parentId: ?string; moderationNote: ?string; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#72 PATCH /api/v1/admin/blog/comments/:commentId/moderate [A] Approve/hide a comment (requires blog:comments_moderate).
+  body: status:CommentStatus, note?:string -> object
+#73 GET /api/v1/admin/blog/comments/reports [A] List open comment reports (requires blog:comments_moderate). -> Array<object>
+#74 PATCH /api/v1/admin/blog/comments/reports/:reportId/review [A] Review a comment report (requires blog:comments_moderate).
+  body: status:BlogCommentReportStatus, note?:string -> object
+#75 GET /api/v1/admin/blog/tags [A] List all tags (requires blog:tags_manage).
+  -> Array<{ id: string; slug: string; name: string; _count: { posts: number; }; }>
+#76 POST /api/v1/admin/blog/tags [A] Create a tag (requires blog:tags_manage).
+  body: name:string, slug?:string
+  -> { id: string; slug: string; createdAt: Date; updatedAt: Date; name: string; }
+#77 DELETE /api/v1/admin/blog/tags/:id [A] Delete a tag (requires blog:tags_manage). -> void
+#78 PATCH /api/v1/admin/blog/tags/:id [A] Update a tag (requires blog:tags_manage).
+  body: name?:string, slug?:string
+  -> { id: string; slug: string; updatedAt: Date; name: string; }
+#79 GET /api/v1/admin/extractions [A]  -> Array<object>
+#80 GET /api/v1/admin/extractions/:id [A]  -> object
+#81 GET /api/v1/admin/extractions/:id/questions [A] 
+  q: status?:ExtractedQuestionStatus -> Array<object>
+#82 POST /api/v1/admin/extractions/:id/retry [A] 
+  -> { id: string; status: ExtractionJobStatus; createdAt: Date; attemptNumber: number; }
+#83 GET /api/v1/admin/extractions/scans/:sourceId [A]  -> object
+#84 POST /api/v1/admin/extractions/scans/:sourceId/start [A] Queue page-by-page AI extraction for a licensed source.
+  -> =#82
+#85 GET /api/v1/admin/extractions/questions/:id [A] 
+  -> { id: string; status: "REJECTED" | "APPROVED" | "PENDING_REVIEW" | "NEEDS_CORRECTION" | "DUPLICATE"; createdAt: date; updatedAt: date; reviewNotes: ?string; reviewedAt: ?date; reviewedById: ?string; stem: ?string; passageText: ?string; options: ?json; explanation: ?string; scanSourceId: string; extractionJobId: string; scannedPageId: ?string; sourceOrdinal: ?number; sourceQuestionNumber: ?string; rawPayload: ?json; proposedAnswer: ?string; confidence: ?dec; processedAt: ?date; processingError: ?string; suggestedExaminationTypeId: ?string; suggestedSubjectId: ?string; suggestedTopicId: ?string; suggestedSubtopicId: ?string; suggestedYear: ?number; suggestedDifficulty: ?"EASY" | "MEDIUM" | "HARD"; suggestedQuestionType: ?"SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "TRUE_FALSE" | "NUMERIC"; approvedQuestionId: ?string; }
+#86 PATCH /api/v1/admin/extractions/questions/:id [A] 
+  body: stem:string, options:ExtractedOptionDto[], proposedAnswer?:string | null, explanation?:string | null, passageText?:string | null, examinationTypeId:string, subjectId:string, topicIds?:string[], subtopicId?:string | null, difficulty?:QuestionDifficulty, questionType?:QuestionType, year?:number | null
+  -> { id: string; status: ExtractedQuestionStatus; updatedAt: Date; }
+#87 POST /api/v1/admin/extractions/questions/:id/approve [A] Human approve and publish one extraction to the question bank.
+  body: notes?:string
+  -> { extractedQuestionId: string; questionId: string; publicationStatus: string; }
+#88 POST /api/v1/admin/extractions/questions/:id/reject [A] 
+  body: notes?:string
+  -> { id: string; status: ExtractedQuestionStatus; reviewedAt: Date | null; }
+#89 POST /api/v1/admin/extractions/questions/:id/reprocess [A] 
+  body: notes?:string
+  -> =#82
+#90 POST /api/v1/admin/extractions/questions/bulk/approve [A] 
+  body: ids:string[], notes?:string
+  -> { approved: number; failed: number; results: Array<{ id: string; result: { extractedQuestionId: string; questionId: string; publicationStatus: string; }; error?: undefined; } | { id: string; error: string; result?: undefined; }>; }
+#91 POST /api/v1/admin/extractions/questions/bulk/reject [A] 
+  body: ids:string[], notes?:string
+  -> { rejected: number; failed: number; results: Array<{ id: string; result: { id: string; status: ExtractedQuestionStatus; reviewedAt: Date | null; }; error?: undefined; } | { id: string; error: string; result?: undefined; }>; }
+#92 GET /api/v1/admin/gamification/config/leaderboard [A] Read leaderboard settings.
+  -> { enabled: bool; defaultLimit: number; maxLimit: number; minPointsToAppear: number; publicChallengeLeaderboards: bool; }
+#93 PATCH /api/v1/admin/gamification/config/leaderboard [A] Update leaderboard visibility, limits and threshold settings.
+  body: enabled?:boolean, defaultLimit?:number, maxLimit?:number, minPointsToAppear?:number, publicChallengeLeaderboards?:boolean
+  -> =#92
+#94 GET /api/v1/admin/gamification/config/rewards [A] Read point reward configuration.
+  -> { practiceExamPoints: number; cbtExamPoints: number; challengeCompletionFallbackPoints: number; streakDailyPoints: number; badgeAwardPoints: number; streakMilestones: Array<{ days: number; points: number; }>; performanceMilestones: Array<{ key: string; metric: "PERCENTAGE"; threshold: number; points: number; }>; }
+#95 PATCH /api/v1/admin/gamification/config/rewards [A] Update point rewards for exams, challenges, streaks and badges.
+  body: practiceExamPoints?:number, cbtExamPoints?:number, challengeCompletionFallbackPoints?:number, streakDailyPoints?:number, badgeAwardPoints?:number, streakMilestones?:StreakMilestoneDto[], performanceMilestones?:PerformanceMilestoneDto[]
+  -> =#94
+#96 GET /api/v1/admin/gamification/config/rules [A] Read qualifying activity and adjustment rule configuration.
+  -> { qualifyingActivities: Array<"EXAM_COMPLETED" | "CHALLENGE_COMPLETED">; timezone: string; maxPointsPerAdjustment: number; }
+#97 PATCH /api/v1/admin/gamification/config/rules [A] Update qualifying activities and adjustment limits.
+  body: qualifyingActivities?:QualifyingActivity[], timezone?:string, maxPointsPerAdjustment?:number
+  -> =#96
+#98 POST /api/v1/admin/gamification/jobs/run [A] Run a gamification background job idempotently for operations/testing.
+  body: job:GamificationJobName, userId?:string, challengeId?:string
+  -> Record<string, unknown>
+#99 GET /api/v1/admin/gamification/leaderboards [A] List persisted leaderboard snapshots. -> Array<object>
+#100 POST /api/v1/admin/gamification/leaderboards/recalculate [A] Recalculate all period and challenge leaderboard snapshots.
+  body: challengeId?:string
+  -> { periods: Array<{ kind: "daily" | "weekly" | "monthly" | "all_time"; entries: number; }>; challenges: number; challengeEntries: number; }
+#101 POST /api/v1/admin/gamification/points/adjust [A] Make an audited idempotent manual points adjustment.
+  body: userId:string, delta:number, description?:string, idempotencyKey?:string
+  -> { transaction: { id: string; description: ?string; createdAt: date; userId: string; reason: "OTHER" | "CHALLENGE_COMPLETION" | "BADGE_AWARDED" | "STUDY_STREAK" | "ADMIN_ADJUSTMENT"; delta: number; referenceType: ?string; referenceId: ?string; }; created: bool; balance: number; }
+#102 GET /api/v1/admin/gamification/points/transactions [A] List immutable point ledger entries with filters.
+  q: page:number, limit:number, userId?:string, reason?:PointReason
+  -> =#5
+#103 GET /api/v1/admin/gamification/reports [A] Read gamification reporting totals and point distribution by reason.
+  -> { totals: { pointsInCirculation: number; positivePoints: number; negativePoints: number; ledgerEntries: number; participantsWithPoints: number; activeStudents: number; badgeAwards: number; leaderboards: number; }; pointsByReason: Array<{ reason: "OTHER" | "CHALLENGE_COMPLETION" | "BADGE_AWARDED" | "STUDY_STREAK" | "ADMIN_ADJUSTMENT"; entries: number; net: number; }>; challengesByStatus: Array<{ status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; count: number; }>; }
+#104 GET /api/v1/admin/gamification/badges [A] List all badges with criteria and award counts.
+  q: isActive?:boolean
+  -> Array<{ criteria: ?json | BadgeCriteriaConfig; }>
+#105 POST /api/v1/admin/gamification/badges [A] Create an achievement badge with server-evaluated criteria.
+  body: name:string, slug?:string, description?:string | null, iconMediaId?:string | null, criteria:BadgeCriteriaDto, isActive?:boolean
+  -> { id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; name: string; isActive: bool; iconMediaId: ?string; criteria: ?json; }
+#106 DELETE /api/v1/admin/gamification/badges/:id [A] Deactivate a badge without deleting historical awards.
+  -> { id: string; slug: string; updatedAt: Date; name: string; isActive: boolean; }
+#107 PATCH /api/v1/admin/gamification/badges/:id [A] Update a badge, its criteria or active status.
+  body: name?:string, slug?:string, description?:string | null, iconMediaId?:string | null, criteria?:BadgeCriteriaDto, isActive?:boolean
+  -> =#105
+#108 GET /api/v1/admin/gamification/challenges [A] List challenges including drafts and archived records.
+  q: challengeStatus?:ChallengeStatus, challengeType?:ChallengeType, page:number, limit:number, status:"all" | "active" | "upcoming" | "completed", search?:string
+  -> { data: Array<{ questionCount: number; cbtExamId: ?string; rules: ChallengeRulesConfig; id: string; title: string; slug: string; description: ?string; durationMinutes: ?number; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; createdAt: date; updatedAt: date; examinationTypeId: ?string; subjectId: ?string; createdById: string; challengeType: "WEEKLY" | "DAILY" | "TOPIC" | "EXAM" | "CUSTOM"; rewardPoints: number; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#109 POST /api/v1/admin/gamification/challenges [A] Create a draft challenge with schedule and participation rules.
+  body: title:string, slug?:string, description?:string | null, instructions?:string | null, challengeType?:ChallengeType, examinationTypeId?:string | null, subjectId?:string | null, topicIds?:string[], subtopicIds?:string[], difficulty?:QuestionDifficulty, difficulties?:QuestionDifficulty[], questionCount?:number, questionIds?:string[], durationMinutes?:number | null, startsAt:string, endsAt:string, rewardPoints?:number, participationRules?:ChallengeParticipationRulesDto, rewardBadgeSlug?:string, shuffleQuestions?:boolean, shuffleOptions?:boolean, allowReview?:boolean
+  -> { questionCount: number; cbtExamId: ?string; rules: { instructions?: string; topicIds: Array<string>; subtopicIds: Array<string>; difficulties: Array<"EASY" | "MEDIUM" | "HARD">; questionCount: number; questionIds: Array<string>; shuffleQuestions: bool; shuffleOptions: bool; allowReview: bool; participationRules: { minPoints?: number; maxParticipants?: number; allowLateJoin?: bool; eligibleExaminationTypeIds?: Array<string>; }; rewards: { badgeSlug?: string; }; cbtExamId?: string; }; id: string; title: string; slug: string; description: ?string; durationMinutes: ?number; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; createdAt: date; updatedAt: date; examinationTypeId: ?string; subjectId: ?string; createdById: string; challengeType: "WEEKLY" | "DAILY" | "TOPIC" | "EXAM" | "CUSTOM"; rewardPoints: number; }
+#110 GET /api/v1/admin/gamification/challenges/:id [A] Get full challenge configuration, questions and leaderboard preview.
+  -> { cbtExam: ?object; leaderboard: { entries: Array<object>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; challenge: { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; }; }; questionCount: number; cbtExamId: ?string; rules: { instructions?: string; topicIds: Array<string>; subtopicIds: Array<string>; difficulties: Array<"EASY" | "MEDIUM" | "HARD">; questionCount: number; questionIds: Array<string>; shuffleQuestions: bool; shuffleOptions: bool; allowReview: bool; participationRules: { minPoints?: number; maxParticipants?: number; allowLateJoin?: bool; eligibleExaminationTypeIds?: Array<string>; }; rewards: { badgeSlug?: string; }; cbtExamId?: string; }; id: string; title: string; slug: string; description: ?string; durationMinutes: ?number; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; createdAt: date; updatedAt: date; examinationTypeId: ?string; subjectId: ?string; createdById: string; challengeType: "WEEKLY" | "DAILY" | "TOPIC" | "EXAM" | "CUSTOM"; rewardPoints: number; }
+#111 PATCH /api/v1/admin/gamification/challenges/:id [A] Edit a draft or scheduled challenge.
+  body: title?:string, slug?:string, description?:string | null, instructions?:string | null, challengeType?:ChallengeType, examinationTypeId?:string | null, subjectId?:string | null, topicIds?:string[], subtopicIds?:string[], difficulty?:QuestionDifficulty, difficulties?:QuestionDifficulty[], questionCount?:number, questionIds?:string[], durationMinutes?:number | null, startsAt?:string, endsAt?:string, rewardPoints?:number, participationRules?:ChallengeParticipationRulesDto, rewardBadgeSlug?:string, shuffleQuestions?:boolean, shuffleOptions?:boolean, allowReview?:boolean
+  -> =#109
+#112 POST /api/v1/admin/gamification/challenges/:id/archive [A] Archive/cancel a challenge and close its linked examination.
+  -> =#109
+#113 GET /api/v1/admin/gamification/challenges/:id/leaderboard [A] View the challenge leaderboard including unpublished challenges.
+  q: page:number, limit:number
+  -> { scope: string; challenge: { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; }; entries: Array<{ rank: number; displayName: string; avatarUrl: ?string; score: number; correctCount: number; timeSpentSeconds: number; completedAt: ?date; isCurrentUser: bool; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; currentUser: ?{ rank: ?number; score: number; correctCount: number; timeSpentSeconds: number; hidden: bool; optedOut: bool; }; }
+#114 GET /api/v1/admin/gamification/challenges/:id/participants [A] List challenge participants and scores for reporting.
+  q: page:number, limit:number
+  -> { challenge: { id: string; title: string; }; data: Array<{ score: ?number; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#115 POST /api/v1/admin/gamification/challenges/:id/publish [A] Publish a challenge and prepare its linked CBT examination and question snapshot.
+  -> =#109
+#116 POST /api/v1/admin/gamification/challenges/:id/questions [A] Set the published questions used by a draft or scheduled challenge.
+  body: questionIds:string[]
+  -> =#109
+#117 GET /api/v1/admin/payments [A] Search and filter all payments (including failed transactions) by status, provider, purpose, user, currency or date.
+  q: page?:number, limit?:number, status?:PaymentStatus, verificationStatus?:PaymentVerificationStatus, provider?:PaymentProvider, purpose?:PaymentPurpose, currency?:string, userId?:string, search?:string, from?:string, to?:string
+  -> { data: Array<{ id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?object; subscription: ?object; lessonBooking: ?object; refunds: Array<object | object>; receiptAvailable: bool; } | { user: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; webhookEvents: Array<object>; teacherEarning: ?object; id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?object; subscription: ?object; lessonBooking: ?object; refunds: Array<object | object>; receiptAvailable: bool; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#118 GET /api/v1/admin/payments/:idOrReference [A] Get full payment details including user, subscription/booking, refunds, webhook events and teacher earning.
+  -> { id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<{ amount: number; amountMinor: number; } | { amount: number; amountMinor: number; id: string; status: "PENDING" | "CANCELLED" | "PROCESSING" | "SUCCESSFUL" | "FAILED"; createdAt: date; updatedAt: date; currency: string; verifiedAt: ?date; metadata: ?json; idempotencyKey: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; failureReason: ?string; reason: ?string; requestedById: ?string; processedAt: ?date; paymentId: string; providerRefundReference: ?string; requestedAt: date; }>; receiptAvailable: bool; } | { user: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; webhookEvents: Array<object>; teacherEarning: ?{ grossAmount: number; platformCommissionAmount: number; netAmount: number; commissionRate: number; id: string; status: "PENDING" | "CANCELLED" | "AVAILABLE" | "PAID" | "HELD"; createdAt: date; updatedAt: date; teacherProfileId: string; currency: string; metadata: ?json; lessonBookingId: ?string; paidAt: ?date; paymentId: string; payoutReference: ?string; availableAt: ?date; }; id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<{ amount: number; amountMinor: number; } | { amount: number; amountMinor: number; id: string; status: "PENDING" | "CANCELLED" | "PROCESSING" | "SUCCESSFUL" | "FAILED"; createdAt: date; updatedAt: date; currency: string; verifiedAt: ?date; metadata: ?json; idempotencyKey: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; failureReason: ?string; reason: ?string; requestedById: ?string; processedAt: ?date; paymentId: string; providerRefundReference: ?string; requestedAt: date; }>; receiptAvailable: bool; }
+#119 POST /api/v1/admin/payments/:idOrReference/refund [A] Initiate a full or partial refund for an eligible successful payment; verified provider refunds update payment, booking and teacher earnings.
+  body: amount?:number, reason?:string
+  -> unknown
+#120 POST /api/v1/admin/payments/:idOrReference/verify [A] Independently verify a payment with the provider and reconcile its status/entitlements.
+  -> { verified: boolean; ignored: boolean; providerStatus: PaymentStatus; payment: { id: string; reference: string; userId: string; planId: string | null; subscriptionId: string | null
+#121 GET /api/v1/admin/payments/refunds [A] List payment refunds with search and filters.
+  q: page?:number, limit?:number, status?:PaymentRefundStatus, provider?:PaymentProvider, paymentId?:string, search?:string, from?:string, to?:string
+  -> { data: Array<unknown>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#122 GET /api/v1/admin/payments/refunds/:refundId [A] Get refund details and provider reference.
+  -> unknown
+#123 POST /api/v1/admin/payments/refunds/:refundId/verify [A] Verify a pending refund with the payment provider and finalize payment/booking state.
+  -> unknown
+#124 GET /api/v1/admin/payments/stats [A] Get payment, refund and teacher commission/earning reports grouped by status and currency.
+  -> { payments: { total: number; byStatus: Record<string, { count: number; amount: number; }>; failedCount: number; successfulVolume: Array<{ purpose: PaymentPurpose; currency: string; count: number; amount: number; }>; }; refunds: { total: number; byStatus: Array<{ status: PaymentRefundStatus; count: number; amount: number; }>; successfulVolume: Array<{ currency: string; count: number; amount: number; }>; }; teacherEarnings: Array<{ status: "PENDING" | "CANCELLED" | "AVAILABLE" | "PAID" | "HELD"; currency: string; count: number; grossAmount: number; platformCommissionAmount: number; netAmount: number; }>; }
+#125 GET /api/v1/admin/plans [A] List all plans including inactive and private plans.
+  q: page?:number, limit?:number, search?:string, isActive?:boolean, isPublic?:boolean, currency?:string, billingInterval?:BillingInterval
+  -> { data: Array<{ benefits: Array<object>; features: Array<object>; metadata?: ?json; subscriptionCount?: number; createdAt?: date; updatedAt?: date; deletedAt?: ?date; id: string; name: string; slug: string; description: ?string; price: number; priceMinor: number; currency: string; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isActive: bool; isPublic: bool; isFree: bool; sortOrder: number; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#126 POST /api/v1/admin/plans [A] Create a subscription plan with configurable price and features.
+  body: name:string, slug:string, description?:string, price:number, currency:string, billingInterval:BillingInterval, intervalCount?:number, trialDays?:number, isActive?:boolean, isPublic?:boolean, sortOrder?:number, metadata?:Record<string, unknown>, features?:PlanFeatureDto[]
+  -> { benefits: Array<{ featureKey: string; isEnabled: bool; limitValue: ?number; isUnlimited: bool; config: ?json; }>; features: Array<{ id: string; planId: string; featureKey: string; isEnabled: bool; limitValue: ?number; isUnlimited: bool; config: ?json; }>; metadata?: ?json; subscriptionCount?: number; createdAt?: date; updatedAt?: date; deletedAt?: ?date; id: string; name: string; slug: string; description: ?string; price: number; priceMinor: number; currency: string; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isActive: bool; isPublic: bool; isFree: bool; sortOrder: number; }
+#127 DELETE /api/v1/admin/plans/:id [A] Soft-delete a plan without affecting existing subscriptions.
+  -> { id: string; deleted: bool; }
+#128 GET /api/v1/admin/plans/:id [A] Get plan details for administration.
+  -> =#126
+#129 PATCH /api/v1/admin/plans/:id [A] Update plan price, currency, description, benefits or metadata.
+  body: name?:string, slug?:string, description?:string, price?:number, currency?:string, billingInterval?:BillingInterval, intervalCount?:number, trialDays?:number, isActive?:boolean, isPublic?:boolean, sortOrder?:number, metadata?:Record<string, unknown>, features?:PlanFeatureDto[]
+  -> =#126
+#130 PATCH /api/v1/admin/plans/:id/status [A] Activate, deactivate or change public visibility of a plan.
+  body: isActive:boolean, isPublic?:boolean
+  -> =#126
+#131 GET /api/v1/admin/scans [A] 
+  q: examinationTypeId?:string, subjectId?:string -> Array<object>
+#132 POST /api/v1/admin/scans [A] Upload a licensed PDF, JPG, or PNG source document. | Upload a licensed PDF, JPG, or PNG source document.; Upload: multipart form data, field `file`.
+  body: title:string, examinationTypeId:string, subjectId:string, sourceAuthorizationId:string, year:number, description?:string -> object
+#133 GET /api/v1/admin/scans/:id [A]  -> object
+#134 GET /api/v1/admin/scans/:id/pages/:pageNumber [A]  -> void
+#135 POST /api/v1/admin/scans/authorizations [A] Record an admin attestation that a source may be processed and published.
+  body: name:string, publisher?:string, sourceUrl?:string, rightsHolder:string, licenseStatus:ContentLicenseStatus, licenseReference?:string, permissionExpiresAt?:string, permissionNotes:string -> object
+#136 GET /api/v1/admin/subscriptions [A] Search and filter student subscriptions.
+  q: page?:number, limit?:number, status?:SubscriptionStatus, planId?:string, userId?:string, search?:string
+  -> { data: Array<{ payments?: Array<object>; paymentCount?: number; user?: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; priceSnapshot: number; priceSnapshotMinor: number; isCurrent: bool; plan: object; id: string; status: "ACTIVE" | "PENDING" | "SUSPENDED" | "CANCELLED" | "FAILED" | "EXPIRED" | "PAST_DUE"; createdAt: date; updatedAt: date; currency: string; userId: string; metadata: ?json; cancellationReason: ?string; cancelledAt: ?date; planId: string; startedAt: date; currentPeriodStart: date; currentPeriodEnd: date; trialEndsAt: ?date; endedAt: ?date; cancelAtPeriodEnd: bool; autoRenew: bool; renewalCount: number; renewalAttempts: number; lastRenewedAt: ?date; nextBillingAt: ?date; gracePeriodEndsAt: ?date; providerCustomerCode: ?string; providerSubscriptionCode: ?string; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#137 GET /api/v1/admin/subscriptions/:id [A] Get one subscription with student and payment history.
+  -> { payments?: Array<{ amount: number; }>; paymentCount?: number; user?: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; priceSnapshot: number; priceSnapshotMinor: number; isCurrent: bool; plan: { id: string; name: string; slug: string; description: ?string; price: number; currency: string; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; isActive: bool; features: Array<object>; }; id: string; status: "ACTIVE" | "PENDING" | "SUSPENDED" | "CANCELLED" | "FAILED" | "EXPIRED" | "PAST_DUE"; createdAt: date; updatedAt: date; currency: string; userId: string; metadata: ?json; cancellationReason: ?string; cancelledAt: ?date; planId: string; startedAt: date; currentPeriodStart: date; currentPeriodEnd: date; trialEndsAt: ?date; endedAt: ?date; cancelAtPeriodEnd: bool; autoRenew: bool; renewalCount: number; renewalAttempts: number; lastRenewedAt: ?date; nextBillingAt: ?date; gracePeriodEndsAt: ?date; providerCustomerCode: ?string; providerSubscriptionCode: ?string; }
+#138 POST /api/v1/admin/subscriptions/:id/cancel [A] Cancel a student subscription as an administrator.
+  body: reason?:string, cancelAtPeriodEnd?:boolean
+  -> =#137
+#139 PATCH /api/v1/admin/subscriptions/:id/status [A] Update subscription status (activate, suspend, expire, fail, etc.).
+  body: status:SubscriptionStatus, reason?:string
+  -> =#137
+#140 POST /api/v1/admin/subscriptions/expire-due [A] Expire active subscriptions whose paid period and grace period ended.
+  -> { expired: number; }
+#141 GET /api/v1/admin/subscriptions/stats [A] Get subscription counts, active plans, revenue and refund summary.
+  -> { totalSubscriptions: number; byStatus: Record<string, number>; activeSubscriptions: number; activeByPlan: Array<{ planId: string; name: ?string; slug: ?string; price: ?number; currency: ?string; activeCount: number; }>; subscriptionRevenue: Array<{ currency: string; successfulPayments: number; grossAmount: number; }>; refunds: { count: number; amount: number; }; }
+#142 PATCH /api/v1/auth/change-password [A] Change the current user password and revoke all sessions.
+  body: currentPassword:string, newPassword:string
+  -> { message: string; }
+#143 POST /api/v1/auth/forgot-password [public?] Request a password reset email.
+  body: email:string
+  -> { message: string; }
+#144 POST /api/v1/auth/login [public?] Log in and set HttpOnly authentication cookies.
+  body: email:string, password:string
+  -> { user: { permissions: Array<string>; }; csrfToken: string; accessTokenExpiresAt: string; refreshTokenExpiresAt: string; }
+#145 POST /api/v1/auth/logout [A] Log out and revoke the current session. -> void
+#146 GET /api/v1/auth/me [A] Get the currently authenticated user.
+  -> { id: string; status: "ACTIVE" | "PENDING_VERIFICATION" | "SUSPENDED" | "DISABLED"; createdAt: date; updatedAt: date; role: "STUDENT" | "TEACHER" | "ADMIN"; email: string; emailVerifiedAt: ?date; firstName: string; lastName: string; phone: ?string; avatarMediaId: ?string; lastLoginAt: ?date; permissions: Array<string>; }
+#147 POST /api/v1/auth/refresh [A] Rotate the refresh token and issue a new access token.
+  -> =#144
+#148 POST /api/v1/auth/register [public?] Register a student or teacher account.
+  body: email:string, password:string, firstName:string, lastName:string, role?:"STUDENT" | "TEACHER", phone?:string
+  -> { message: string; user: object; }
+#149 POST /api/v1/auth/resend-verification [public?] Resend the email verification link.
+  body: email:string
+  -> { message: string; }
+#150 POST /api/v1/auth/reset-password [public?] Reset the password using a one-time token.
+  body: token:string, newPassword:string
+  -> { message: string; }
+#151 POST /api/v1/auth/verify-email [public?] Verify an email address using a one-time token.
+  body: token:string
+  -> { message: string; }
+#152 GET /api/v1/blog [public?] List published articles with optional search, category, tag and sorting.
+  q: page:number, limit:number, search?:string, category?:string, tag?:string, sort?:"RECENT" | "POPULAR"
+  -> { data: Array<{ category: ?{ id: string; slug: string; name: string; isActive: boolean; }; tags: Array<{ id: string; slug: string; name: string; }>; coverMedia: ?object; commentCount: number; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#153 POST /api/v1/blog/:postId/comments [A] Comment on a published article (authenticated users).
+  body: content:string, parentId?:string
+  -> { id: string; status: "PENDING" | "REJECTED" | "APPROVED" | "SPAM"; createdAt: date; updatedAt: date; deletedAt: ?date; moderatedById: ?string; moderatedAt: ?date; content: string; authorId: string; postId: string; parentId: ?string; moderationNote: ?string; }
+#154 GET /api/v1/blog/:slug [public?] View a published article by slug.
+  -> { category: ?{ id: string; slug: string; name: string; isActive: boolean; }; tags: Array<{ id: string; slug: string; name: string; }>; coverMedia: ?object; commentCount: number; }
+#155 GET /api/v1/blog/:slug/related [public?] View related articles for a published article. -> Array<object>
+#156 DELETE /api/v1/blog/comments/:commentId [A] Delete the authenticated user\u2019s own comment. -> void
+#157 PATCH /api/v1/blog/comments/:commentId [A] Edit the authenticated user\u2019s own comment.
+  body: content:string
+  -> =#153
+#158 POST /api/v1/blog/comments/:commentId/report [A] Report a comment as inappropriate.
+  body: reason:string -> object
+#159 GET /api/v1/exam-attempts/:id/result [A] 
+  -> =#27
+#160 GET /api/v1/exam-attempts/:id/review [A] 
+  -> { result: { id: string; createdAt: date; updatedAt: date; submittedAt: ?date; timeSpentSeconds: number; attemptId: string; totalQuestions: number; score: dec; maxScore: dec; percentage: dec; grade: ?string; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; statistics: ?json; configurationSnapshot: ?json; computedAt: date; }; questions: Array<{ id: ?string; stem: string; explanation: ?string; selectedOptionId: ?string; isCorrect: ?bool; marksAwarded: number | dec; options: Array<{ id: string; label: string; content: string; isCorrect: boolean; }>; }>; }
+#161 GET /api/v1/exam-history [A]  -> Array<object>
+#162 GET /api/v1/examination-types [public?] List active examination types. -> Array<object>
+#163 POST /api/v1/examination-types [A] Create an examination type.
+  body: name:string, slug?:string, description?:string, isActive?:boolean, sortOrder?:number -> object
+#164 DELETE /api/v1/examination-types/:id [A] Deactivate an examination type. -> void
+#165 GET /api/v1/examination-types/:id [public?] Get an active examination type by id. -> object
+#166 PATCH /api/v1/examination-types/:id [A] Update an examination type.
+  body: name?:string, slug?:string, description?:string, isActive?:boolean, sortOrder?:number -> object
+#167 GET /api/v1/examination-types/admin [A] List all examination types including inactive ones. -> Array<object>
+#168 GET /api/v1/examination-types/admin/:id [A] Get any examination type by id. -> object
+#169 GET /api/v1/health [public?] 
+  -> { status: "ok"; service: string; timestamp: string; uptime: number; }
+#170 GET /api/v1/leaderboards [A] Get privacy-safe daily, weekly, monthly, all-time or challenge-specific leaderboard.
+  q: scope:"challenge" | "daily" | "weekly" | "monthly" | "all_time", challengeId?:string, page:number, limit?:number
+  -> { scope: string; challenge: { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; startsAt: date; endsAt: date; }; entries: Array<{ rank: number; displayName: string; avatarUrl: ?string; score: number; correctCount: number; timeSpentSeconds: number; completedAt: ?date; isCurrentUser: bool; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; currentUser: ?{ rank: ?number; score: number; correctCount: number; timeSpentSeconds: number; hidden: bool; optedOut: bool; }; } | { scope: "daily" | "weekly" | "monthly" | "all_time"; periodStart: ?date; periodEnd: ?date; label: string; entries: Array<{ rank: number; displayName: string; avatarUrl: ?string; score: number; isCurrentUser: bool; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; currentUser: ?{ rank: ?number; score: number; hidden: bool; optedOut: bool; }; }
+#171 GET /api/v1/leaderboards/challenges/:challengeId [A] Get a challenge-specific leaderboard.
+  q: scope:"challenge" | "daily" | "weekly" | "monthly" | "all_time", challengeId?:string, page:number, limit?:number
+  -> =#113
+#172 POST /api/v1/media [A] Upload a validated media asset (metadata stored in PostgreSQL, bytes in storage). | Upload a validated media asset (metadata stored in PostgreSQL, bytes in storage).; Upload: multipart form data, field `file`.
+  body: altText?:string, isExclusive?:boolean
+  -> { id: string; storageProvider: "LOCAL" | "S3" | "R2" | "GCS" | "AZURE_BLOB" | "SUPABASE"; bucket: string; objectKey: string; publicUrl: ?string; mimeType: string; sizeBytes: number; width: ?number; height: ?number; checksum: ?string; altText: ?string; isExclusive: bool; metadata: ?json; uploadedById: string; createdAt: date; updatedAt: date; deletedAt: ?date; }
+#173 DELETE /api/v1/media/:id [A] Deactivate a media asset. -> void
+#174 GET /api/v1/media/:id [A] Stream a media asset. Published question media is public; private media requires media:read or uploader access.. -> void
+#175 GET /api/v1/media/:id/meta [A] Get media asset metadata (requires media:read).
+  -> =#172
+#176 GET /api/v1/payments [A] List the authenticated student payment history with references and statuses.
+  q: page?:number, limit?:number, status?:PaymentStatus, verificationStatus?:PaymentVerificationStatus, provider?:PaymentProvider, purpose?:PaymentPurpose, currency?:string, userId?:string, search?:string, from?:string, to?:string
+  -> =#117
+#177 GET /api/v1/payments/:idOrReference [A] Get details of one owned payment transaction.
+  -> =#118
+#178 GET /api/v1/payments/:idOrReference/receipt [A] Get a receipt payload for one owned successful payment.
+  -> { receiptNumber: string; issuedAt: date; reference: string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; status: "NOT_REQUIRED" | "SUCCESSFUL"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; currency: string; amount: number; amountMinor: number; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; customer: ?{ id: string; email: string; firstName: string; lastName: string; }; lineItems: Array<{ description: string; quantity: number; unitAmount: number; total: number; }>; refunds: Array<object>; subscriptionId: ?string; lessonBookingId: ?string; }
+#179 POST /api/v1/payments/initialize [A] Initialize a subscription or lesson-booking payment server-side and return the provider checkout URL.
+  body: planId?:string, lessonBookingId?:string, provider?:"PAYSTACK" | "FLUTTERWAVE", description?:string
+  -> { subscription?: unknown; reference: string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; authorizationUrl: ?string; accessCode: ?string; payment: { id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<object | object>; receiptAvailable: bool; } | { user: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; webhookEvents: Array<object>; teacherEarning: ?{ grossAmount: number; platformCommissionAmount: number; netAmount: number; commissionRate: number; id: string; status: "PENDING" | "CANCELLED" | "AVAILABLE" | "PAID" | "HELD"; createdAt: date; updatedAt: date; teacherProfileId: string; currency: string; metadata: ?json; lessonBookingId: ?string; paidAt: ?date; paymentId: string; payoutReference: ?string; availableAt: ?date; }; id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<object | object>; receiptAvailable: bool; }; }
+#180 POST /api/v1/payments/verify [A] Verify an owned payment independently with the payment provider and activate paid services on success.
+  body: reference:string
+  -> =#120
+#181 GET /api/v1/plans [public?] Browse active public subscription plans and their benefits.
+  q: page?:number, limit?:number, search?:string, isActive?:boolean, isPublic?:boolean, currency?:string, billingInterval?:BillingInterval
+  -> =#125
+#182 GET /api/v1/plans/:idOrSlug [public?] View a public subscription plan by id or slug.
+  -> =#126
+#183 GET /api/v1/questions [A] List published questions with pagination and filters (premium past-question papers require an active subscription with premium past-question access).
+  q: page:number, limit:number, examinationTypeId?:string, subjectId?:string, topicId?:string, subtopicId?:string, year?:number, difficulty?:QuestionDifficulty, questionType?:QuestionType, search?:string
+  -> { data: Array<{ imageMedia: ?object; topics: Array<{ id: string; slug: string; name: string; }>; options: Array<object>; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#184 POST /api/v1/questions [A] Create a draft question with options and an optional explanation.
+  body: examinationTypeId?:string | null, subjectId:string, topicId?:string | null, subtopicId?:string | null, topicIds?:string[], pastQuestionPaperId?:string | null, stem:string, passageText?:string | null, difficulty?:QuestionDifficulty, questionType?:QuestionType, source?:QuestionSource, sourceReference?:string | null, examinationYear?:number | null, imageMediaId?:string | null, options:QuestionOptionInputDto[], explanation?:QuestionExplanationInputDto | null
+  -> { imageMedia: ?{ url: string; }; topics: Array<{ id: string; slug: string; name: string; isActive: boolean; }>; options: Array<{ imageMedia: ?object; }>; explanation: ?{ imageMedia: ?{ url: string; }; }; }
+#185 DELETE /api/v1/questions/:id [A] Soft-delete and archive a question. -> void
+#186 GET /api/v1/questions/:id [A] Get a published question without correct answers or explanation.
+  -> { imageMedia: ?{ url: string; }; topics: Array<{ id: string; slug: string; name: string; }>; options: Array<{ imageMedia: ?object; }>; }
+#187 PATCH /api/v1/questions/:id [A] Update a question, its options and explanation without altering CBT snapshots.
+  body: examinationTypeId?:string | null, subjectId?:string, topicId?:string | null, subtopicId?:string | null, topicIds?:string[], pastQuestionPaperId?:string | null, stem?:string, passageText?:string | null, difficulty?:QuestionDifficulty, questionType?:QuestionType, source?:QuestionSource, sourceReference?:string | null, examinationYear?:number | null, imageMediaId?:string | null, options?:QuestionOptionInputDto[], explanation?:QuestionExplanationInputDto | null
+  -> =#184
+#188 POST /api/v1/questions/:id/approve [A] Approve a question submitted for review.
+  -> =#184
+#189 POST /api/v1/questions/:id/archive [A] 
+  -> =#184
+#190 DELETE /api/v1/questions/:id/explanation [A] Delete the explanation for a question. -> void
+#191 GET /api/v1/questions/:id/explanation [A] Get the explanation for a published question (premium past-question papers require an active subscription).
+  -> { imageMedia: ?{ url: string; }; }
+#192 PUT /api/v1/questions/:id/explanation [A] Create or update the explanation for a question.
+  body: content:string, imageMediaId?:string | null
+  -> { imageMedia: ?{ url: string; }; }
+#193 PUT /api/v1/questions/:id/options [A] Replace all options for a question with validation.
+  body: options:QuestionOptionInputDto[]
+  -> =#184
+#194 POST /api/v1/questions/:id/publish [A] Publish a question to the public question bank.
+  -> =#184
+#195 POST /api/v1/questions/:id/reject [A] Reject a question submitted for review.
+  -> =#184
+#196 PATCH /api/v1/questions/:id/status [A] Change question publication status. Required permission depends on the target status (update/review/publish/archive)..
+  body: status:QuestionStatus
+  -> =#184
+#197 POST /api/v1/questions/:id/submit-review [A] Submit a question for review.
+  -> =#184
+#198 GET /api/v1/questions/admin [A] List all questions including unpublished ones (requires questions:read).
+  q: publicationStatus?:QuestionStatus, status?:QuestionStatus, page:number, limit:number, examinationTypeId?:string, subjectId?:string, topicId?:string, subtopicId?:string, year?:number, difficulty?:QuestionDifficulty, questionType?:QuestionType, search?:string
+  -> { data: Array<{ imageMedia: ?object; topics: Array<{ id: string; slug: string; name: string; isActive: boolean; }>; options: Array<object>; explanation: ?object; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#199 GET /api/v1/questions/admin/:id [A] Get any question with answers and explanation (requires questions:read).
+  -> =#184
+#200 POST /api/v1/questions/bulk [A] Create multiple draft questions atomically (all-or-nothing transaction).
+  body: questions:CreateQuestionDto[]
+  -> { count: number; items: Array<{ imageMedia: ?object; topics: Array<{ id: string; slug: string; name: string; isActive: boolean; }>; options: Array<object>; explanation: ?object; }>; }
+#201 GET /api/v1/questions/random [A] Get one random published question matching optional filters (no answers).
+  q: examinationTypeId?:string, subjectId?:string, topicId?:string, subtopicId?:string, year?:number, difficulty?:QuestionDifficulty, questionType?:QuestionType
+  -> =#186
+#202 GET /api/v1/questions/search [A] Search published question text.
+  q: q?:string, page:number, limit:number, examinationTypeId?:string, subjectId?:string, topicId?:string, subtopicId?:string, year?:number, difficulty?:QuestionDifficulty, questionType?:QuestionType, search?:string
+  -> =#183
+#203 GET /api/v1/students/me/analytics [A] Get performance analytics from completed exam results.
+  -> { totals: { completedExams: number; correct: number; incorrect: number; unanswered: number; timeSpentSeconds: number; averageScore: ?number; }; byExaminationType: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; bySubject: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; byTopic: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; strongestSubjects: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; weakestSubjects: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; areasForImprovement: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; scoreTrend: Array<{ date: string; exams: number; averageScore: number; }>; trendDirection: string; }
+#204 GET /api/v1/students/me/analytics/advanced [A] Get premium advanced analytics (requires an active plan with advanced_analytics).
+  -> { premium: { generatedAt: string; feature: string; insight: string; }; totals: { completedExams: number; correct: number; incorrect: number; unanswered: number; timeSpentSeconds: number; averageScore: ?number; }; byExaminationType: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; bySubject: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; byTopic: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; strongestSubjects: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; weakestSubjects: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; areasForImprovement: Array<{ id: string; name: string; completedExams: number; questions: number; correct: number; incorrect: number; unanswered: number; averageScore: number; timeSpentSeconds: number; }>; scoreTrend: Array<{ date: string; exams: number; averageScore: number; }>; trendDirection: string; }
+#205 GET /api/v1/students/me/bookmarks [A] 
+  q: page:number, limit:number, examinationTypeId?:string, subjectId?:string, topicId?:string
+  -> =#5
+#206 DELETE /api/v1/students/me/bookmarks/:questionId [A] 
+  -> { questionId: string; removed: bool; }
+#207 POST /api/v1/students/me/bookmarks/:questionId [A] Bookmark a published question for the authenticated student.
+  -> { id: string; createdAt: Date; questionId: string; }
+#208 GET /api/v1/students/me/dashboard [A] Get the authenticated student dashboard and recent learning activity.
+  -> { summary: { totalExamsAttempted: number; averageScore: ?number; highestScore: ?number; }; recentAttempts: Array<object>; scoreTrend: Array<{ date: string; exams: number; averageScore: number; }>; studyActivity: Array<{ attemptsStarted: number; attemptsCompleted: number; timeSpentSeconds: number; date: string; }>; bookmarks: Array<object>; currentStudyPlan: ?{ targetScore: ?number; progress: { totalTasks: number; completedTasks: number; outstandingTasks: number; targetQuestions: number; completedQuestions: number; }; id: string; title: string; description: ?string; status: "ACTIVE" | "ARCHIVED" | "COMPLETED" | "PAUSED"; createdAt: date; updatedAt: date; examinationTypeId: ?string; userId: string; startDate: date; endDate: date; dailyQuestionGoal: number; }; achievements: Array<object>; }
+#209 GET /api/v1/students/me/recommendations [A] Get rule-based learning suggestions from completed exam results.
+  -> { generatedAt: date; reviewAreas: Array<{ subject: string; averageScore: number; completedQuestions: number; } | { topic: string; averageScore: number; completedQuestions: number; }>; recommendedQuestions: Array<never> | Array<object>; practiceExaminations: Array<never> | Array<object>; performanceDirection: string; messages: Array<string>; }
+#210 GET /api/v1/students/me/study-plans [A] 
+  -> Array<{ id: string; title: string; description: ?string; status: "ACTIVE" | "ARCHIVED" | "COMPLETED" | "PAUSED"; createdAt: date; updatedAt: date; examinationTypeId: ?string; userId: string; startDate: date; endDate: date; targetScore: ?dec; dailyQuestionGoal: number; }>
+#211 POST /api/v1/students/me/study-plans [A] 
+  body: title:string, description?:string, examinationTypeId?:string | null, startDate:string, endDate:string, targetScore?:number | null, dailyQuestionGoal?:number, status?:StudyPlanStatus
+  -> { id: string; title: string; description: ?string; status: "ACTIVE" | "ARCHIVED" | "COMPLETED" | "PAUSED"; createdAt: date; updatedAt: date; examinationTypeId: ?string; userId: string; startDate: date; endDate: date; targetScore: ?dec; dailyQuestionGoal: number; }
+#212 DELETE /api/v1/students/me/study-plans/:planId [A] 
+  -> { id: string; deleted: bool; }
+#213 GET /api/v1/students/me/study-plans/:planId [A] 
+  -> =#211
+#214 PATCH /api/v1/students/me/study-plans/:planId [A] 
+  body: title?:string, description?:string, examinationTypeId?:string | null, startDate?:string, endDate?:string, targetScore?:number | null, dailyQuestionGoal?:number, status?:StudyPlanStatus
+  -> =#211
+#215 POST /api/v1/students/me/study-plans/:planId/tasks [A] 
+  body: title:string, scheduledDate:string, subjectId?:string | null, topicId?:string | null, subtopicId?:string | null, targetQuestionCount?:number, notes?:string, status?:StudyPlanItemStatus, completedQuestionCount?:number
+  -> { id: string; title: ?string; status: "PENDING" | "COMPLETED" | "IN_PROGRESS" | "SKIPPED"; createdAt: date; updatedAt: date; subjectId: ?string; topicId: ?string; subtopicId: ?string; notes: ?string; scheduledDate: date; studyPlanId: string; targetQuestionCount: number; completedQuestionCount: number; }
+#216 DELETE /api/v1/students/me/study-plans/:planId/tasks/:taskId [A] 
+  -> { id: string; deleted: bool; }
+#217 PATCH /api/v1/students/me/study-plans/:planId/tasks/:taskId [A] 
+  body: title?:string, scheduledDate?:string, subjectId?:string | null, topicId?:string | null, subtopicId?:string | null, targetQuestionCount?:number, notes?:string, status?:StudyPlanItemStatus, completedQuestionCount?:number
+  -> =#215
+#218 GET /api/v1/students/me/gamification/badges [A] List badges earned by the authenticated student.
+  -> { earned: Array<{ id: string; badgeId: string; name: string; slug: string; description: ?string; iconUrl: ?string; awardedAt: date; awardReason: ?string; }>; total: number; }
+#219 GET /api/v1/students/me/gamification/challenges [A] Browse active, upcoming and completed challenges.
+  q: page:number, limit:number, status:"all" | "active" | "upcoming" | "completed", search?:string
+  -> { data: Array<{ id: string; title: string; slug: string; description: ?string; challengeType: "WEEKLY" | "DAILY" | "TOPIC" | "EXAM" | "CUSTOM"; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; examinationType: ?{ id: string; slug: string; name: string; }; subject: ?{ id: string; slug: string; name: string; }; startsAt: date; endsAt: date; durationMinutes: ?number; rewardPoints: number; instructions: ?string; participationRules: ChallengeParticipationRules; rewards: ChallengeRewardRules; questionCount: number; participantCount: number; cbtExamId: ?string; participant: ?object; }>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#220 GET /api/v1/students/me/gamification/challenges/:id [A] View challenge instructions, participation state and progress.
+  -> { progress: { joined: bool; participantStatus: "ACTIVE" | "COMPLETED" | "REGISTERED" | "DISQUALIFIED"; latestAttempt: ?{ id: string; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; startedAt: date; submittedAt: ?date; expiresAt: ?date; result: ?object; }; }; id: string; title: string; slug: string; description: ?string; challengeType: "WEEKLY" | "DAILY" | "TOPIC" | "EXAM" | "CUSTOM"; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; examinationType: ?{ id: string; slug: string; name: string; }; subject: ?{ id: string; slug: string; name: string; }; startsAt: date; endsAt: date; durationMinutes: ?number; rewardPoints: number; instructions: ?string; participationRules: { minPoints?: number; maxParticipants?: number; allowLateJoin?: bool; eligibleExaminationTypeIds?: Array<string>; }; rewards: { badgeSlug?: string; }; questionCount: number; participantCount: number; cbtExamId: ?string; participant: ?{ status: "ACTIVE" | "COMPLETED" | "REGISTERED" | "DISQUALIFIED"; score: ?number; rank: ?number; joinedAt: date; completedAt: ?date; correctCount: number; totalAnswered: number; timeSpentSeconds: number; }; }
+#221 POST /api/v1/students/me/gamification/challenges/:id/complete [A] Complete a challenge from a submitted server-scored CBT attempt.
+  body: attemptId:string
+  -> { completion: { processed: bool; alreadyProcessed: bool; awardedPoints: number; badgesAwarded: Array<AwardedBadgeSummary>; challengeCompleted: bool; challengeId: ?string; participantRank: ?number; streak: { currentStreakDays: number; longestStreakDays: number; lastActivityAt: ?date; isNewDay: bool; reset: bool; }; }; challengeId: string; completed: bool; challenge: { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; }; participant: ?{ status: "ACTIVE" | "COMPLETED" | "REGISTERED" | "DISQUALIFIED"; score: ?number; rank: ?number; joinedAt: date; completedAt: ?date; correctCount: number; totalAnswered: number; timeSpentSeconds: number; }; result: ?{ attemptId: string; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; submittedAt: ?date; timeSpentSeconds: number; totalQuestions: number; score: number; maxScore: number; percentage: number; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; }; rewards: { points: number; transaction: ?object; badges: Array<object>; }; }
+#222 POST /api/v1/students/me/gamification/challenges/:id/join [A] Join an eligible challenge.
+  -> =#220
+#223 GET /api/v1/students/me/gamification/challenges/:id/result [A] View the authenticated student challenge result and rewards.
+  -> { challengeId: string; completed: bool; challenge: { id: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; }; participant: ?{ status: "ACTIVE" | "COMPLETED" | "REGISTERED" | "DISQUALIFIED"; score: ?number; rank: ?number; joinedAt: date; completedAt: ?date; correctCount: number; totalAnswered: number; timeSpentSeconds: number; }; result: ?{ attemptId: string; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; submittedAt: ?date; timeSpentSeconds: number; totalQuestions: number; score: number; maxScore: number; percentage: number; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; }; rewards: { points: number; transaction: ?object; badges: Array<object>; }; }
+#224 POST /api/v1/students/me/gamification/challenges/:id/start [A] Start the challenge CBT attempt using the existing CBT engine.
+  -> { challengeId: string; cbtExamId: string; participantStatus: "ACTIVE"; attempt: { id: string; cbtExamId: ?string; mode: "PRACTICE" | "CBT" | "PAST_PAPER"; status: "IN_PROGRESS" | "SUBMITTED" | "GRADED" | "EXPIRED" | "ABANDONED"; title: ?string; startedAt: date; expiresAt: ?date; submittedAt: ?date; remainingSeconds: ?number; questions: Array<object>; result: ?{ id: string; createdAt: date; updatedAt: date; submittedAt: ?date; timeSpentSeconds: number; attemptId: string; totalQuestions: number; score: dec; maxScore: dec; percentage: dec; grade: ?string; correctCount: number; wrongCount: number; unansweredCount: number; passed: ?bool; statistics: ?json; configurationSnapshot: ?json; computedAt: date; }; }; }
+#225 GET /api/v1/students/me/gamification/points [A] Get ledger-derived points balance and immutable point history.
+  q: page:number, limit:number, reason?:PointReason
+  -> { balance: number; totalEarned: number; totalDeducted: number; history: Array<object>; meta: { page: number; limit: number; total: number; totalPages: number; hasNextPage: bool; hasPreviousPage: bool; }; }
+#226 GET /api/v1/students/me/gamification/privacy [A] Read the student leaderboard privacy preference.
+  -> { leaderboardOptOut: bool; hiddenFromLeaderboards: bool; }
+#227 PATCH /api/v1/students/me/gamification/privacy [A] Opt out of or back into public leaderboards.
+  body: leaderboardOptOut:boolean
+  -> { leaderboardOptOut: bool; hiddenFromLeaderboards: bool; }
+#228 GET /api/v1/students/me/gamification/rankings [A] Get the student personal leaderboard rankings and privacy state.
+  -> { leaderboards: Record<string, unknown>; challenges: Array<{ challengeId: string; title: string; slug: string; status: "DRAFT" | "SCHEDULED" | "ACTIVE" | "COMPLETED" | "CANCELLED"; rank: ?number; score: number; hidden: bool; completedAt: ?date; }>; }
+#229 GET /api/v1/students/me/gamification/streaks [A] Get current and longest UTC study streaks.
+  -> { currentStreakDays: number; longestStreakDays: number; lastActivityAt: ?date; timezone: string; qualifyingActivities: Array<"EXAM_COMPLETED" | "CHALLENGE_COMPLETED">; todayActive: bool; today: string; }
+#230 GET /api/v1/subjects [public?] List active subjects with optional examination type filter.
+  q: examinationTypeId?:string
+  -> Array<{ examinationTypes: Array<object>; }>
+#231 POST /api/v1/subjects [A] Create a subject and optionally link examination types.
+  body: name:string, slug?:string, description?:string, isActive?:boolean, sortOrder?:number, examinationTypeIds?:string[]
+  -> { examinationTypes: Array<object>; }
+#232 DELETE /api/v1/subjects/:id [A]  -> void
+#233 GET /api/v1/subjects/:id [public?] Get an active subject by id.
+  -> { examinationTypes: Array<object>; }
+#234 PATCH /api/v1/subjects/:id [A] Update a subject and optionally synchronise its examination types.
+  body: name?:string, slug?:string, description?:string, isActive?:boolean, sortOrder?:number, examinationTypeIds?:string[]
+  -> { examinationTypes: Array<object>; }
+#235 GET /api/v1/subjects/:id/examination-types [public?] List active examination types associated with a subject. -> Array<object>
+#236 POST /api/v1/subjects/:id/examination-types [A] Associate a subject with an examination type.
+  body: examinationTypeId:string
+  -> { examinationTypes: Array<object>; }
+#237 DELETE /api/v1/subjects/:id/examination-types/:examinationTypeId [A] Remove the association between a subject and an examination type. -> void
+#238 GET /api/v1/subjects/:id/topics [public?] List active topics for a subject. -> Array<object>
+#239 GET /api/v1/subjects/admin [A] List all subjects including inactive ones.
+  q: examinationTypeId?:string
+  -> Array<{ examinationTypes: Array<object>; }>
+#240 GET /api/v1/subjects/admin/:id [A] 
+  -> { examinationTypes: Array<object>; }
+#241 POST /api/v1/subscriptions [A] Subscribe to a plan or change plan: creates a server-side payment and returns the provider checkout URL (free plans activate immediately).
+  body: planId:string, provider?:"PAYSTACK" | "FLUTTERWAVE"
+  -> =#179
+#242 GET /api/v1/subscriptions/:id [A] Get one owned subscription with its payment history.
+  -> =#137
+#243 POST /api/v1/subscriptions/:id/cancel [A] Cancel an owned subscription immediately or schedule cancellation at period end.
+  body: reason?:string, cancelAtPeriodEnd?:boolean
+  -> =#137
+#244 POST /api/v1/subscriptions/:id/change [A] Upgrade or downgrade to another plan; the new plan activates after payment verification and replaces the old subscription.
+  body: planId:string, provider?:"PAYSTACK" | "FLUTTERWAVE"
+  -> { replacedSubscriptionId: string; subscription?: unknown; reference: string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; authorizationUrl: ?string; accessCode: ?string; payment: { id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<object | object>; receiptAvailable: bool; } | { user: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; webhookEvents: Array<object>; teacherEarning: ?{ grossAmount: number; platformCommissionAmount: number; netAmount: number; commissionRate: number; id: string; status: "PENDING" | "CANCELLED" | "AVAILABLE" | "PAID" | "HELD"; createdAt: date; updatedAt: date; teacherProfileId: string; currency: string; metadata: ?json; lessonBookingId: ?string; paidAt: ?date; paymentId: string; payoutReference: ?string; availableAt: ?date; }; id: string; reference: string; userId: string; planId: ?string; subscriptionId: ?string; lessonBookingId: ?string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; providerReference: ?string; purpose: "SUBSCRIPTION" | "LESSON_BOOKING" | "OTHER"; amount: number; amountMinor: number; currency: string; status: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; verificationStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED" | "MISMATCH"; verifiedAt: ?date; verifiedAmount: ?number; verifiedCurrency: ?string; initiatedAt: date; paidAt: ?date; failedAt: ?date; failureReason: ?string; metadata: ?json; createdAt: date; updatedAt: date; plan: ?{ id: string; slug: string; description: ?string; createdAt: date; updatedAt: date; deletedAt: ?date; name: string; price: dec; currency: string; isActive: bool; sortOrder: number; metadata: ?json; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; trialDays: number; isPublic: bool; }; subscription: ?object; lessonBooking: ?{ id: string; status: "PENDING" | "REJECTED" | "PENDING_PAYMENT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "REFUNDED" | "NO_SHOW" | "RESCHEDULED"; createdAt: date; updatedAt: date; currency: string; lessonId: string; studentId: string; scheduledStartAt: date; scheduledEndAt: date; rescheduledFromAt: ?date; paymentStatus: "PENDING" | "CANCELLED" | "REFUNDED" | "NOT_REQUIRED" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "PARTIALLY_REFUNDED"; idempotencyKey: ?string; paymentExpiresAt: ?date; priceSnapshot: dec; studentNotes: ?string; cancellationReason: ?string; meetingUrl: ?string; meetingPasscode: ?string; cancelledAt: ?date; completedAt: ?date; }; refunds: Array<object | object>; receiptAvailable: bool; }; }
+#245 GET /api/v1/subscriptions/current [A] Get the current subscription, renewal date and active entitlements.
+  -> { current: ?{ payments?: Array<object>; paymentCount?: number; user?: { id: string; role: UserRole; email: string; firstName: string; lastName: string; }; priceSnapshot: number; priceSnapshotMinor: number; isCurrent: bool; plan: { id: string; name: string; slug: string; description: ?string; price: number; currency: string; billingInterval: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "YEARLY" | "ANNUAL" | "ONE_TIME"; intervalCount: number; isActive: bool; features: Array<object>; }; id: string; status: "ACTIVE" | "PENDING" | "SUSPENDED" | "CANCELLED" | "FAILED" | "EXPIRED" | "PAST_DUE"; createdAt: date; updatedAt: date; currency: string; userId: string; metadata: ?json; cancellationReason: ?string; cancelledAt: ?date; planId: string; startedAt: date; currentPeriodStart: date; currentPeriodEnd: date; trialEndsAt: ?date; endedAt: ?date; cancelAtPeriodEnd: bool; autoRenew: bool; renewalCount: number; renewalAttempts: number; lastRenewedAt: ?date; nextBillingAt: ?date; gracePeriodEndsAt: ?date; providerCustomerCode: ?string; providerSubscriptionCode: ?string; }; entitlements: { userId: string; subscriptionId: ?string; plan: ?{ id: string; name: string; slug: string; billingInterval: string; }; status: ?"ACTIVE" | "PENDING" | "SUSPENDED" | "CANCELLED" | "FAILED" | "EXPIRED" | "PAST_DUE"; active: bool; currentPeriodStart: ?date; currentPeriodEnd: ?date; cancelAtPeriodEnd: bool; autoRenew: bool; gracePeriodEndsAt: ?date; daysRemaining: ?number; features: Record<string, EntitlementFeature>; limits: Record<string, number | null>; benefits: Array<object>; premium: bool; }; renewalDate: ?date; expiresAt: ?date; }
+#246 GET /api/v1/subscriptions/entitlements [A] Get the effective server-side entitlements and limits for the student.
+  -> { userId: string; subscriptionId: ?string; plan: ?{ id: string; name: string; slug: string; billingInterval: string; }; status: ?"ACTIVE" | "PENDING" | "SUSPENDED" | "CANCELLED" | "FAILED" | "EXPIRED" | "PAST_DUE"; active: bool; currentPeriodStart: ?date; currentPeriodEnd: ?date; cancelAtPeriodEnd: bool; autoRenew: bool; gracePeriodEndsAt: ?date; daysRemaining: ?number; features: Record<string, EntitlementFeature>; limits: Record<string, number | null>; benefits: Array<{ featureKey: string; isEnabled: bool; limitValue: ?number; isUnlimited: bool; }>; premium: bool; }
+#247 GET /api/v1/subscriptions/history [A] List the authenticated student subscription history.
+  q: page?:number, limit?:number, status?:SubscriptionStatus, planId?:string, userId?:string, search?:string
+  -> =#136
+#248 GET /api/v1/subtopics [public?] List active subtopics, optionally filtered by topic.
+  q: topicId?:string -> Array<object>
+#249 POST /api/v1/subtopics [A] Create a subtopic under a topic.
+  body: topicId:string, name:string, slug?:string, description?:string, sortOrder?:number, isActive?:boolean -> object
+#250 DELETE /api/v1/subtopics/:id [A]  -> void
+#251 GET /api/v1/subtopics/:id [public?] Get an active subtopic by id. -> object
+#252 PATCH /api/v1/subtopics/:id [A] 
+  body: slug?:string, description?:string, name?:string, isActive?:boolean, sortOrder?:number -> object
+#253 GET /api/v1/subtopics/admin [A] List all subtopics including inactive ones.
+  q: topicId?:string -> Array<object>
+#254 GET /api/v1/subtopics/admin/:id [A]  -> object
+#255 GET /api/v1/topics [public?] List active topics, optionally filtered by subject.
+  q: subjectId?:string -> Array<object>
+#256 POST /api/v1/topics [A] Create a topic under a subject.
+  body: subjectId:string, name:string, slug?:string, description?:string, sortOrder?:number, isActive?:boolean -> object
+#257 DELETE /api/v1/topics/:id [A]  -> void
+#258 GET /api/v1/topics/:id [public?] Get an active topic by id. -> object
+#259 PATCH /api/v1/topics/:id [A] 
+  body: slug?:string, description?:string, name?:string, isActive?:boolean, sortOrder?:number -> object
+#260 GET /api/v1/topics/:id/subtopics [public?] List active subtopics for a topic. -> Array<object>
+#261 GET /api/v1/topics/admin [A] List all topics including inactive ones.
+  q: subjectId?:string -> Array<object>
+#262 GET /api/v1/topics/admin/:id [A]  -> object
+#263 GET /api/v1/users [A] List users (requires users:read).
+  q: page:number, limit:number, search?:string, role?:UserRole, status?:UserStatus
+  -> { items: Array<{ permissions: Array<string>; }>; meta: { page: number; limit: number; total: number; totalPages: number; }; }
+#264 GET /api/v1/users/:id [A] Get a user by id (requires users:read).
+  -> { deletedAt: ?date; permissions: Array<string>; }
+#265 PATCH /api/v1/users/:id [A] Update a user profile (requires users:update).
+  body: firstName?:string, lastName?:string, phone?:string
+  -> { deletedAt: ?date; permissions: Array<string>; }
+#266 PATCH /api/v1/users/:id/roles [A] Assign base and staff roles to another user (requires users:assign_roles).
+  body: role?:UserRole, staffRoleSlugs?:string[]
+  -> { deletedAt: ?date; permissions: Array<string>; }
+#267 PATCH /api/v1/users/:id/status [A] Activate, suspend or disable a user (requires users:update_status).
+  body: status:"ACTIVE" | "SUSPENDED" | "DISABLED"
+  -> { deletedAt: ?date; permissions: Array<string>; }
+#268 PATCH /api/v1/users/:id/teacher-verification [A] Approve or reject teacher verification (requires teachers:review).
+  body: status:"VERIFIED" | "REJECTED", rejectionReason?:string -> object
+#269 POST /api/v1/users/admins [A] Create an administrative account (protected administrative flow).
+  body: email:string, password:string, firstName:string, lastName:string, staffRoleSlugs?:string[]
+  -> { deletedAt: ?date; permissions: Array<string>; }
+#270 DELETE /api/v1/users/me [A] Delete the current user account and revoke all sessions. -> void
+#271 GET /api/v1/users/me [A] Get the current user profile.
+  -> { permissions: Array<string>; }
+#272 PATCH /api/v1/users/me [A] Update the current user profile.
+  body: firstName?:string, lastName?:string, phone?:string
+  -> { permissions: Array<string>; }
+#273 GET /api/v1/users/me/sessions [A] List active sessions for the current user.
+  -> Array<{ id: string; current: bool; userAgent: ?string; ipAddress: ?string; createdAt: date; lastUsedAt: ?date; expiresAt: date; }>
+#274 DELETE /api/v1/users/me/sessions/:id [A] Revoke one of the current user sessions. -> void
+#275 POST /api/v1/webhooks/flutterwave [public?] Receive Flutterwave webhooks. The verif-hash header is verified on the server; duplicate events are idempotent and successful payment events are independently verified with Flutterwave before activation..
+  -> { received: bool; duplicate: bool; status: "PROCESSING" | "FAILED" | "RECEIVED" | "PROCESSED" | "IGNORED"; eventId: string; provider: "PAYSTACK" | "FLUTTERWAVE" | "STRIPE" | "MANUAL"; result?: unknown; }
+#276 POST /api/v1/webhooks/paystack [public?] Receive Paystack webhooks. The x-paystack-signature HMAC-SHA512 is verified against the raw request body; duplicate events are idempotent and successful payment events are independently verified with Paystack before activation..
+  -> =#275

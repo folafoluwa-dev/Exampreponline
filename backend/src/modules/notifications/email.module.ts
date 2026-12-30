@@ -9,10 +9,15 @@ import { DevelopmentEmailProvider, EmailProvider, ResendEmailProvider } from './
     {
       provide: EmailProvider,
       inject: [ConfigService, DevelopmentEmailProvider, ResendEmailProvider],
-      useFactory: (config: ConfigService, development: DevelopmentEmailProvider, resend: ResendEmailProvider) => {
+      useFactory: (
+        config: ConfigService,
+        development: DevelopmentEmailProvider,
+        resend: ResendEmailProvider,
+      ) => {
         const provider = config.get<string>('EMAIL_PROVIDER') ?? 'development';
         if (provider === 'resend') return resend;
-        if (provider === 'development' && config.get<string>('NODE_ENV') !== 'production') return development;
+        if (provider === 'development' && config.get<string>('NODE_ENV') !== 'production')
+          return development;
         throw new Error('Configure EMAIL_PROVIDER for this environment');
       },
     },

@@ -1,7 +1,11 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { EmailModule } from './email.module';
-import { NotificationEmailProcessor, NotificationOutbox, NOTIFICATION_QUEUE } from './notification-queue';
+import {
+  NotificationEmailProcessor,
+  NotificationOutbox,
+  NOTIFICATION_QUEUE,
+} from './notification-queue';
 import { NotificationsService } from './notifications.service';
 
 @Module({
