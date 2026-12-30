@@ -593,3 +593,11 @@ The analytics module has no public routes. Administrative APIs and access manage
 ## API reference
 
 See the [API reference](README-API.md) for routes, request examples, parameters and response types. Regenerate it from the backend directory with `node scripts/generate-api-readme.cjs` after controller or DTO changes.
+
+## Cloudinary profile photos
+
+Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in the backend environment. Apply the additive migration with the normal Prisma deployment process and regenerate the client before starting the backend. The browser never needs the Cloudinary credentials.
+
+POST /api/v1/users/me/avatar accepts a multipart file field named file. JPEG, PNG and WebP images up to 5 MiB are supported. DELETE /api/v1/users/me/avatar removes the current photo. The response includes avatarMediaId and avatarUrl. The student and teacher profile screens use the shared editor.
+
+Cloudinary public_id is stored as MediaAsset.objectKey and secure_url as MediaAsset.publicUrl. Replaced, unreferenced Cloudinary avatars are retired and their deletion is retried in the background. Existing private media and document uploads remain on their current storage provider.

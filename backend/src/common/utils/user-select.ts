@@ -10,6 +10,7 @@ export const publicUserSelect = {
   role: true,
   status: true,
   avatarMediaId: true,
+  avatar: { select: { publicUrl: true } },
   lastLoginAt: true,
   createdAt: true,
   updatedAt: true,
@@ -32,7 +33,8 @@ export const userWithPermissionsSelect = {
   },
 } satisfies Prisma.UserSelect;
 
-export type PublicUser = Prisma.UserGetPayload<{ select: typeof publicUserSelect }>;
+type PublicUserRow = Prisma.UserGetPayload<{ select: typeof publicUserSelect }>;
+export type PublicUser = PublicUserRow & { avatarUrl?: string | null };
 
 export interface PermissionAssignmentShape {
   roleAssignments: Array<{
@@ -52,7 +54,7 @@ export function collectPermissions(user: PermissionAssignmentShape): string[] {
   return [...permissions].sort();
 }
 
-export function toPublicUser(user: PublicUser): PublicUser {
+export function toPublicUser(user: PublicUserRow): PublicUser {
   return {
     id: user.id,
     email: user.email,
@@ -63,6 +65,8 @@ export function toPublicUser(user: PublicUser): PublicUser {
     role: user.role,
     status: user.status,
     avatarMediaId: user.avatarMediaId,
+    avatar: user.avatar,
+    avatarUrl: user.avatar?.publicUrl ?? null,
     lastLoginAt: user.lastLoginAt,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
@@ -70,7 +74,7 @@ export function toPublicUser(user: PublicUser): PublicUser {
 }
 
 export function toUserWithPermissions(
-  user: PublicUser & PermissionAssignmentShape,
+  user: PublicUserRow & PermissionAssignmentShape,
 ): PublicUser & { permissions: string[] } {
   return {
     ...toPublicUser(user),

@@ -1,5 +1,6 @@
 'use client';
 import { api } from '@/lib/api';
+import { AvatarEditor } from '@/components/avatar';
 import { useTaxonomy } from '@/lib/taxonomy';
 import { useAuth } from '@/lib/auth';
 import { Alert, Async, Badge, Button, Card, PageHeader } from '@/components/ui';
@@ -36,7 +37,7 @@ export default function TeacherProfile() {
           {(t: any) => (
             <div className="grid-main">
               <Card title="Public details">{form(t)}</Card>
-              <Card title="Profile photo"><p className="muted">Shown publicly after verification.</p><Form fields={[{ name: 'file', label: 'Image (JPG or PNG)', type: 'file', accept: 'image/png,image/jpeg', required: true, full: true }]} submitLabel="Upload photo" resetOnSuccess success="Photo uploaded." onSubmit={(v: any) => { const form = new FormData(); form.append('file', v.file); return api('/teachers/me/profile-photo', { method: 'POST', form }); }} onSuccess={me.reload} /></Card>
+              <Card title="Profile photo"><AvatarEditor onUpdated={async () => { await me.reload(); }} /></Card>
             </div>
           )}
         </Async>

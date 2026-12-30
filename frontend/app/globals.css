@@ -233,3 +233,8 @@ dl div { min-width: 0; } dt { font-size: .74rem; text-transform: uppercase; lett
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 @media (min-width: 900px) { .grid.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.avatar-editor { display: grid; gap: 14px; }
+.avatar-editor label { display: grid; gap: 6px; font-size: .9rem; }
+.avatar-editor input[type="file"] { max-width: 100%; }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; }

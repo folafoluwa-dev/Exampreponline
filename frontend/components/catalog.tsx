@@ -11,10 +11,8 @@ import { useTaxonomy } from '@/lib/taxonomy';
 import { Alert, Async, Badge, Button, Card, Empty, Pagination, RecordView, Unavailable } from './ui';
 import { Filters, Form } from './form';
 
-export function Avatar({ name, src, lg }: any) {
-  const url = safeUrl(src);
-  return url ? <img className={`avatar${lg ? ' lg' : ''}`} src={url} alt="" /> : <span className={`avatar${lg ? ' lg' : ''}`} aria-hidden>{initials(name)}</span>;
-}
+import { Avatar } from './avatar';
+export { Avatar } from './avatar';
 export const teacherOf = (lesson: any) => {
   const t = pick(lesson, 'teacher', 'teacherProfile');
   return t ? { id: t.id, name: fullName(t.user ? { ...t.user, ...t } : t) } : { id: lesson?.teacherId, name: '' };
@@ -27,7 +25,7 @@ export function TeacherCard({ t, href }: any) {
     <Link href={href || `/teachers/${t.id}`} className="card">
       <div className="person"><Avatar name={t.fullName} src={t.profilePhotoUrl} lg /><div><h3>{t.fullName}</h3><span className="muted">{t.headline || 'Teacher'}</span></div></div>
       <div className="tags">{t.verifiedAt ? <Badge value="VERIFIED" /> : null}{(t.subjects || []).slice(0, 3).map((s: any) => <span key={s.id} className="chip">{s.name}</span>)}</div>
-      <p className="muted">{num(t.yearsOfExperience)} years’ experience{t.hourlyRate != null ? ` · ${money(t.hourlyRate, t.currency)}/hour` : ''}</p>
+      <p className="muted">{num(t.yearsOfExperience)} yearsâ€™ experience{t.hourlyRate != null ? ` Â· ${money(t.hourlyRate, t.currency)}/hour` : ''}</p>
     </Link>
   );
 }
@@ -78,7 +76,7 @@ export function Reviews({ lessonId }: { lessonId: string }) {
   return (
     <Async q={q} isEmpty={(d: any) => !asList(d).length} empty={<p className="muted">No published reviews yet.</p>}>
       {(d: any) => (<><ul className="list">{asList(d).map((r) => (
-        <li key={r.id}><div className="grow"><strong aria-label={`${r.rating} stars`}><FiStar /> {r.rating} / 5</strong><span>{r.comment || 'No written comment.'}</span>{r.teacherReply ? <small> — Teacher reply: {r.teacherReply}</small> : null}</div><small className="muted">{fmtDate(r.createdAt)}</small></li>
+        <li key={r.id}><div className="grow"><strong aria-label={`${r.rating} stars`}><FiStar /> {r.rating} / 5</strong><span>{r.comment || 'No written comment.'}</span>{r.teacherReply ? <small> â€” Teacher reply: {r.teacherReply}</small> : null}</div><small className="muted">{fmtDate(r.createdAt)}</small></li>
       ))}</ul><Pagination meta={d.meta} page={page} onPage={setPage} /></>)}
     </Async>
   );
@@ -92,7 +90,7 @@ export function BookingBox({ lesson }: any) {
   if (user.role !== 'STUDENT') return <Alert>Booking is available to student accounts.</Alert>;
   return (
     <Form
-      fields={[{ name: 'scheduledStartAt', label: 'Preferred start (your local time)', type: 'datetime', required: true, full: true, hint: lesson.minimumNoticeMinutes ? `At least ${Math.ceil(lesson.minimumNoticeMinutes / 60)} hour(s) notice required.` : 'The server checks the teacher’s availability.' }, { name: 'studentNotes', label: 'Notes for the teacher', type: 'textarea' }]}
+      fields={[{ name: 'scheduledStartAt', label: 'Preferred start (your local time)', type: 'datetime', required: true, full: true, hint: lesson.minimumNoticeMinutes ? `At least ${Math.ceil(lesson.minimumNoticeMinutes / 60)} hour(s) notice required.` : 'The server checks the teacherâ€™s availability.' }, { name: 'studentNotes', label: 'Notes for the teacher', type: 'textarea' }]}
       submitLabel="Request booking"
       onSubmit={(v: any) => api('/bookings', { method: 'POST', body: { lessonId: lesson.id, ...v } })}
       onSuccess={(b: any) => router.push(`/student/lessons/${b.id}`)}
@@ -113,13 +111,13 @@ export function TeacherProfileView({ id }: { id: string }) {
           <div className="grid-main">
             <div className="stack">
               <Card title="About"><p>{t.bio || 'No biography provided.'}</p></Card>
-              <Card title="Qualifications"><p>{t.qualificationSummary}</p>{t.qualifications?.length ? <ul>{t.qualifications.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="muted">None listed.</p>}<p className="muted">{num(t.yearsOfExperience)} years’ teaching experience</p></Card>
+              <Card title="Qualifications"><p>{t.qualificationSummary}</p>{t.qualifications?.length ? <ul>{t.qualifications.map((x: string) => <li key={x}>{x}</li>)}</ul> : <p className="muted">None listed.</p>}<p className="muted">{num(t.yearsOfExperience)} yearsâ€™ teaching experience</p></Card>
               <Card title="Lessons"><LessonDirectory teacherId={t.id} /></Card>
               <Card title="Reviews"><p className="muted">Reviews are published per lesson. Open a lesson to read them.</p></Card>
             </div>
             <div className="stack">
               <Card title="Teaches"><div className="tags">{[...(t.subjects || []), ...(t.examinationTypes || [])].map((s: any, i: number) => <span key={`${s.id}-${i}`} className="chip">{s.name}</span>)}</div>{t.hourlyRate != null ? <p><strong>{money(t.hourlyRate, t.currency)}</strong> per hour</p> : null}</Card>
-              <Card title="Weekly availability">{t.availability?.length ? <ul className="list">{t.availability.map((a: any, i: number) => <li key={i}><span>{weekday(a.dayOfWeek)}</span><span>{minutes(a.startMinute)}–{minutes(a.endMinute)} <small className="muted">{a.timezone}</small></span></li>)}</ul> : <p className="muted">Not provided.</p>}</Card>
+              <Card title="Weekly availability">{t.availability?.length ? <ul className="list">{t.availability.map((a: any, i: number) => <li key={i}><span>{weekday(a.dayOfWeek)}</span><span>{minutes(a.startMinute)}â€“{minutes(a.endMinute)} <small className="muted">{a.timezone}</small></span></li>)}</ul> : <p className="muted">Not provided.</p>}</Card>
               {t.publicEmail || t.publicPhone ? <Card title="Public contact">{t.publicEmail ? <p><a href={`mailto:${t.publicEmail}`}>{t.publicEmail}</a></p> : null}{t.publicPhone ? <p>{t.publicPhone}</p> : null}</Card> : null}
             </div>
           </div>
@@ -145,11 +143,11 @@ export function LessonDetailView({ id }: { id: string }) {
                 <Card title="Reviews"><Reviews lessonId={l.id} /></Card>
               </div>
               <Card title="Book this lesson">
-                <p className="price">{l.price != null ? money(l.price, l.currency) : '—'}</p>
+                <p className="price">{l.price != null ? money(l.price, l.currency) : 'â€”'}</p>
                 <ul className="list">
-                  <li><span><FiClock /> Duration</span><span>{l.durationMinutes ? `${l.durationMinutes} minutes` : '—'}</span></li>
-                  <li><span><FiUsers /> Class size</span><span>{l.maxStudents ?? '—'}</span></li>
-                  <li><span><FiMonitor /> Approval</span><span>{l.requiresTeacherApproval ? 'Teacher approves' : l.requiresTeacherApproval === false ? 'Not required' : '—'}</span></li>
+                  <li><span><FiClock /> Duration</span><span>{l.durationMinutes ? `${l.durationMinutes} minutes` : 'â€”'}</span></li>
+                  <li><span><FiUsers /> Class size</span><span>{l.maxStudents ?? 'â€”'}</span></li>
+                  <li><span><FiMonitor /> Approval</span><span>{l.requiresTeacherApproval ? 'Teacher approves' : l.requiresTeacherApproval === false ? 'Not required' : 'â€”'}</span></li>
                 </ul>
                 <BookingBox lesson={l} />
               </Card>
@@ -162,7 +160,7 @@ export function LessonDetailView({ id }: { id: string }) {
 }
 
 export function planFeatures(p: any): any[] { return p?.features?.length ? p.features : p?.benefits || []; }
-export const interval = (p: any) => (p.billingInterval === 'ONE_TIME' ? 'one-time' : `per ${p.intervalCount > 1 ? p.intervalCount + ' × ' : ''}${label(p.billingInterval).toLowerCase()}`);
+export const interval = (p: any) => (p.billingInterval === 'ONE_TIME' ? 'one-time' : `per ${p.intervalCount > 1 ? p.intervalCount + ' Ã— ' : ''}${label(p.billingInterval).toLowerCase()}`);
 
 export function PlanCards({ action }: { action?: (p: any) => any }) {
   const { user } = useAuth();
@@ -179,7 +177,7 @@ export function PlanCards({ action }: { action?: (p: any) => any }) {
               {p.trialDays ? <p className="badge badge-info">{p.trialDays}-day trial</p> : null}
               <ul className="list">
                 {planFeatures(p).map((f: any) => (
-                  <li key={f.featureKey}><span>{f.isEnabled ? <FiCheck aria-label="Included" /> : '—'} {label(f.featureKey)}</span><span className="muted">{!f.isEnabled ? 'Not included' : f.isUnlimited ? 'Unlimited' : f.limitValue != null ? `Up to ${f.limitValue}` : 'Included'}</span></li>
+                  <li key={f.featureKey}><span>{f.isEnabled ? <FiCheck aria-label="Included" /> : 'â€”'} {label(f.featureKey)}</span><span className="muted">{!f.isEnabled ? 'Not included' : f.isUnlimited ? 'Unlimited' : f.limitValue != null ? `Up to ${f.limitValue}` : 'Included'}</span></li>
                 ))}
               </ul>
               {action ? action(p) : (

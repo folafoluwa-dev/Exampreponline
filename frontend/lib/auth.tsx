@@ -4,6 +4,7 @@ import { api, setCsrf } from './api';
 
 export type User = {
   id: string; role: 'STUDENT' | 'TEACHER' | 'ADMIN'; email: string; firstName: string; lastName: string;
+  avatarUrl?: string | null; avatarMediaId?: string | null;
   phone?: string | null; status?: string; emailVerifiedAt?: string | null; permissions?: string[];
 };
 type Ctx = { user: User | null; loading: boolean; offline: boolean; reload: () => Promise<User | null>; logout: () => Promise<void> };

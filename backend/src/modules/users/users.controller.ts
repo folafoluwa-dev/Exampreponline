@@ -13,8 +13,19 @@ import {
   Req,
   Res,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCookieAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiConsumes,
+  ApiBody,
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiHeader,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
@@ -35,6 +46,9 @@ import {
 } from './dto/admin-users.dto';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
+import { AvatarService } from '../media/avatar.service';
+import { AVATAR_MAX_BYTES } from '../media/cloudinary-image.service';
+import { UploadedMediaFile } from '../media/media-file';
 import { UsersService } from './users.service';
 import { UserRole } from '@prisma/client';
 
@@ -43,6 +57,7 @@ import { UserRole } from '@prisma/client';
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
+    private readonly avatars: AvatarService,
     private readonly authCookies: AuthCookieService,
   ) {}
 
@@ -53,6 +68,36 @@ export class UsersController {
   @ApiOperation({ summary: 'Get the current user profile' })
   getMe(@CurrentUser() user: AuthenticatedUser) {
     return this.usersService.getMe(user.id);
+  }
+
+  @Post('me/avatar')
+  @UseGuards(JwtAuthGuard)
+  @ApiCookieAuth(AUTH_COOKIE_NAMES.access)
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiOperation({ summary: 'Upload or replace the current user avatar' })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: AVATAR_MAX_BYTES, files: 1 } }))
+  uploadAvatar(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: UploadedMediaFile | undefined,
+  ) {
+    return this.avatars.upload(user.id, file);
+  }
+
+  @Delete('me/avatar')
+  @UseGuards(JwtAuthGuard)
+  @ApiCookieAuth(AUTH_COOKIE_NAMES.access)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove the current user avatar' })
+  removeAvatar(@CurrentUser() user: AuthenticatedUser) {
+    return this.avatars.remove(user.id);
   }
 
   @Patch('me')

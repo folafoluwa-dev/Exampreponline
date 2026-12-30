@@ -37,6 +37,7 @@ enum AuthProvider {
 }
 
 enum StorageProvider {
+  CLOUDINARY
   LOCAL
   S3
   R2

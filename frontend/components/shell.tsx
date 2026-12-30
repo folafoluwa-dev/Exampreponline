@@ -8,6 +8,7 @@ import {
   FiFileText, FiMonitor, FiMessageSquare, FiTrendingUp, FiPackage, FiRepeat, FiPieChart, FiCheckCircle, FiStar, FiLogOut, FiFolder, FiArrowRight,
 } from 'react-icons/fi';
 import { useAuth } from '@/lib/auth';
+import { Avatar } from './avatar';
 import { homeFor, initials } from '@/lib/format';
 import { Button, ErrorBox, Loading, useToast } from './ui';
 
@@ -52,7 +53,7 @@ export function PublicShell({ children }: any) {
           <div><h4>Platform</h4><Link href="/about">About</Link><Link href="/pricing">Pricing</Link><Link href="/lessons">Lessons</Link><Link href="/register/teacher">Teach with us</Link></div>
           <div><h4>Help</h4><Link href="/faq">FAQ</Link><Link href="/contact">Contact</Link><Link href="/privacy-policy">Privacy policy</Link><Link href="/terms">Terms</Link></div>
         </div>
-        <div className="wrap foot-base">© {new Date().getFullYear()} ExamPrepOnline. Independent of JAMB, WAEC, NECO and the institutions that set POST-UTME tests.</div>
+        <div className="wrap foot-base">Â© {new Date().getFullYear()} ExamPrepOnline. Independent of JAMB, WAEC, NECO and the institutions that set POST-UTME tests.</div>
       </footer>
     </div>
   );
@@ -82,7 +83,7 @@ export function AuthShell({ title, subtitle, children, footer }: any) {
             {['Computer-based practice with server-timed attempts', 'Review your results by subject and topic', 'Book lessons with verified teachers'].map((t) => <li key={t}><FiCheckCircle aria-hidden /> {t}</li>)}
           </ul>
         </div>
-        <small>JAMB · WAEC · NECO · POST-UTME</small>
+        <small>JAMB Â· WAEC Â· NECO Â· POST-UTME</small>
       </aside>
       <main id="main">
         <div className="auth-panel">
@@ -169,10 +170,10 @@ export function DashboardShell({ role, children }: { role: 'STUDENT' | 'TEACHER'
         <span className="spacer" />
         {role !== 'ADMIN' ? <Link href={`${base}/notifications`} className="icon-btn" aria-label="Notifications"><FiBell /></Link> : <Link href="/admin/notifications" className="icon-btn" aria-label="Notification administration"><FiBell /></Link>}
         <details className="profile-menu" key={path}>
-          <summary><span className="avatar">{initials(name)}</span><span className="who">{name}</span></summary>
+          <summary><Avatar name={name} src={user.avatarUrl} /><span className="who">{name}</span></summary>
           <div>
             <small>{user.email}</small>
-            {role !== 'ADMIN' ? <><Link href={`${base}/profile`}><FiUser /> Profile</Link><Link href={`${base}/settings`}><FiSettings /> Settings</Link></> : <Link href="/admin/settings"><FiSettings /> Platform settings</Link>}
+            {role !== 'ADMIN' ? <><Link href={`${base}/profile`}><FiUser /> Profile</Link><Link href={`${base}/settings`}><FiSettings /> Settings</Link></> : <><Link href="/account/profile"><FiUser /> Profile</Link><Link href="/admin/settings"><FiSettings /> Platform settings</Link></>}
             <button onClick={signOut}><FiLogOut /> Sign out</button>
           </div>
         </details>

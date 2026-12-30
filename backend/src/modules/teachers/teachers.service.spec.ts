@@ -32,7 +32,7 @@ describe('TeachersService', () => {
     };
     const media = { upload: jest.fn(), softDelete: jest.fn(), resolveForDownload: jest.fn() };
     const audit = { record: jest.fn() };
-    const service = new TeachersService(prisma as never, media as never, audit as never);
+    const service = new TeachersService(prisma as never, media as never, audit as never, {} as never);
     return { prisma, media, audit, service };
   }
 

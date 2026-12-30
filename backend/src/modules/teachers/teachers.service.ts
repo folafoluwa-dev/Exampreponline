@@ -16,6 +16,7 @@ import { buildPaginationMeta, getPaginationSkip } from '../../common/utils/pagin
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { AuditService } from '../audit/audit.service';
 import { UploadedMediaFile, validateMediaFile } from '../media/media-file';
+import { AvatarService } from '../media/avatar.service';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
@@ -42,8 +43,8 @@ const publicTeacherSelect = {
   currency: true,
   verifiedAt: true,
   profilePhotoMediaId: true,
-  profilePhoto: { select: { id: true, mimeType: true } },
-  user: { select: { firstName: true, lastName: true } },
+  profilePhoto: { select: { id: true, mimeType: true, publicUrl: true } },
+  user: { select: { firstName: true, lastName: true, avatar: { select: { publicUrl: true } } } },
   subjects: { select: { subject: { select: { id: true, name: true, slug: true } } } },
   examinationTypes: {
     select: { examinationType: { select: { id: true, name: true, slug: true } } },
@@ -89,6 +90,7 @@ export class TeachersService {
     private readonly prisma: PrismaService,
     private readonly media: MediaService,
     private readonly audit: AuditService,
+    private readonly avatars: AvatarService,
   ) {}
 
   async listPublic(query: ListPublicTeachersDto) {
@@ -256,24 +258,12 @@ export class TeachersService {
     return this.getMine(userId);
   }
 
-  async uploadProfilePhoto(userId: string, file: UploadedMediaFile | undefined, request: Request) {
+  async uploadProfilePhoto(userId: string, file: UploadedMediaFile | undefined, _request: Request) {
     const profile = await this.ensureProfile(userId);
-    validateMediaFile(file, 20 * 1024 * 1024);
-    if (!file || !file.mimetype.toLowerCase().startsWith('image/')) {
-      throw new BadRequestException('Profile photo must be a PNG, JPG, GIF or WEBP image');
-    }
-    const asset = await this.media.upload(
-      userId,
-      file,
-      { altText: 'Teacher profile photo' },
-      request,
-    );
-    await this.prisma.teacherProfile.update({
-      where: { id: profile.id },
-      data: { profilePhotoMediaId: asset.id },
-    });
+    const avatar = await this.avatars.upload(userId, file);
     return {
-      profilePhotoMediaId: asset.id,
+      profilePhotoMediaId: avatar.avatarMediaId,
+      profilePhotoUrl: avatar.avatarUrl,
       publicAfterVerification: profile.verificationStatus !== TeacherVerificationStatus.VERIFIED,
     };
   }
@@ -633,9 +623,9 @@ export class TeachersService {
       hourlyRate: profile.hourlyRate === null ? null : Number(profile.hourlyRate),
       currency: profile.currency,
       verifiedAt: profile.verifiedAt,
-      profilePhotoUrl: profile.profilePhotoMediaId
+      profilePhotoUrl: profile.user.avatar?.publicUrl ?? profile.profilePhoto?.publicUrl ?? (profile.profilePhotoMediaId
         ? `/api/v1/media/${profile.profilePhotoMediaId}`
-        : null,
+        : null),
       subjects: profile.subjects.map((item) => item.subject),
       examinationTypes: profile.examinationTypes.map((item) => item.examinationType),
       availability: profile.availability,
